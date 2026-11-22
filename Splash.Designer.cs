@@ -61,7 +61,7 @@
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(600, 300);
             this.Name = "Splash";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Saif Seas Planner V1.0";
             this.TopMost = true;
             this.Load += new System.EventHandler(this.Splash_Load_1);

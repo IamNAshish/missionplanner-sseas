@@ -1728,6 +1728,7 @@ namespace MissionPlanner
         {
             bool skipconnectcheck = false;
             log.Info($"We are connecting to {portname} {baud}");
+            string connectionType = _connectionControl.CMB_serialport.Text;
             switch (portname)
             {
                 case "preset":
@@ -1795,7 +1796,7 @@ namespace MissionPlanner
                     return;
 
                 // 12nov2026_mavfailoverSerial start                
-                case "via File": // no terminal
+                case "via File": // Run in background and auto-connect
                     {
                         using (OpenFileDialog ofd = new OpenFileDialog())
                         {
@@ -1825,11 +1826,51 @@ namespace MissionPlanner
 
                                     failoverProcess.BeginOutputReadLine();
                                     failoverProcess.BeginErrorReadLine();
+
+                                    // Ask whether to connect Mission Planner
+                                    DialogResult result = MessageBox.Show(
+                                        "Failover application started successfully.\n\n" +
+                                        "Do you want to connect Mission Planner to its UDP port?",
+                                        "MAVLink Failover",
+                                        MessageBoxButtons.YesNo,
+                                        MessageBoxIcon.Question);
+
+                                    if (result == DialogResult.Yes)
+                                    {
+                                        string exeName = Path.GetFileNameWithoutExtension(ofd.FileName);
+
+                                        if (exeName.Contains("SSC_6"))
+                                            portname = "14556";
+                                        else if (exeName.Contains("SSC_7"))
+                                            portname = "14557";
+                                        else
+                                        {
+                                            MessageBox.Show("Unable to identify vehicle SYSID from executable name.");
+                                            return;
+                                        }
+
+                                        // Continue with existing UDP connection workflow
+                                        comPort.BaseStream = new UdpSerial
+                                        {
+                                            SkipPortInput = true
+                                        };
+
+                                        _connectionControl.CMB_serialport.Text = "UDP";
+                                    }
+                                    else
+                                    {
+                                        return;
+                                    }
                                 }
                                 catch (Exception ex)
                                 {
                                     MessageBox.Show("Failed to start failover:\n" + ex.Message);
+                                    return;
                                 }
+                            }
+                            else
+                            {
+                                return;
                             }
                         }
 

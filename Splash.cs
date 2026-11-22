@@ -13,7 +13,7 @@ namespace MissionPlanner
         public Splash()
         {
             InitializeComponent();
-            
+
 
             string strVersion = typeof(Splash).GetType().Assembly.GetName().Version.ToString();
 

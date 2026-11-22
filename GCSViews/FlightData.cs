@@ -595,10 +595,30 @@ namespace MissionPlanner.GCSViews
                     };
 
             lbl_signalStrength.DataBindings.Add(b);
-
             //11july2026_task1 end
 
-            
+
+            // 21nov2026_lbl_ConnectedGlitch START
+            Binding bConnected = new Binding("Text", bindingSourceHud, "linkqualitygcs", true);
+
+            bConnected.Format += (s, e) =>
+            {
+                if (e.Value == null)
+                {
+                    e.Value = "Disconnected";
+                    return;
+                }
+
+                double signalValue = System.Convert.ToDouble(e.Value);
+
+                e.Value = signalValue > 0 ? "Connected" : "Disconnected";
+            };
+
+            lbl_Connected.DataBindings.Add(bConnected);
+            // 21nov2026_lbl_ConnectedGlitch END
+
+
+
 
             // 08july2026_task3 start
             //EKF status
@@ -617,7 +637,7 @@ namespace MissionPlanner.GCSViews
             //hud1 shifting to tabpageDynamics
 
             this.tb_battery.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bindingSourceHud, "battery_remaining", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0 %")); // 08may26_task1_3
-  
+
             // 08may26_task1_4 start
 
             //var binding = new Binding("Text", this.bindingSourceHud, "connected", true);
@@ -634,33 +654,37 @@ namespace MissionPlanner.GCSViews
             //};
             //this.lbl_Connected.DataBindings.Add(binding);
 
-            //////////////
-            var binding = new Binding("Text", this.bindingSourceHud, "connected", true);
 
-            binding.Format += (s, e) =>
-            {
-                bool connected = e.Value is bool value && value;
+            // COMMENTED UNDER 21NOV2026_lbl_ConnectedGlitch START
+            //var binding = new Binding("Text", this.bindingSourceHud, "connected", true);
 
-                // Get signal strength
-                double signalValue = 0;
-                try
-                {
-                    signalValue = System.Convert.ToDouble(((System.Data.DataRowView)bindingSourceHud.Current)["linkqualitygcs"]);
-                }
-                catch
-                {
-                    signalValue = 0;
-                }
+            //binding.Format += (s, e) =>
+            //{
+            //    bool connected = e.Value is bool value && value;
 
-                // Connected only when link is connected AND signal is not BAD
-                bool isConnected = connected && signalValue > 1;
+            //    // Get signal strength
+            //    double signalValue = 0;
+            //    try
+            //    {
+            //        signalValue = System.Convert.ToDouble(((System.Data.DataRowView)bindingSourceHud.Current)["linkqualitygcs"]);
+            //    }
+            //    catch
+            //    {
+            //        signalValue = 0;
+            //    }
 
-                e.Value = isConnected ? "Connected" : "Disconnected";
-                lbl_Connected.ForeColor = isConnected ? Color.Black: Color.White;
-                lbl_Connected.BackColor = isConnected ? Color.LimeGreen: Color.Gray;
-            };
+            //    // Connected only when link is connected AND signal is not BAD
+            //    bool isConnected = signalValue > 1;// connected && signalValue > 1;
 
-            this.lbl_Connected.DataBindings.Add(binding);
+            //    e.Value = isConnected ? "Connected" : "Disconnected";
+            //    lbl_Connected.ForeColor = isConnected ? Color.Black: Color.White;
+            //    lbl_Connected.BackColor = isConnected ? Color.LimeGreen: Color.Gray;
+            //};
+
+            //this.lbl_Connected.DataBindings.Add(binding);
+
+            // COMMENTED UNDER 21NOV2026_lbl_ConnectedGlitch END
+
             // 08may26_task1_4 end
 
 
@@ -669,7 +693,7 @@ namespace MissionPlanner.GCSViews
 
             ///////////////////////////ekade ravali
             // 08may26_task1_5 start
-            binding = new Binding("Text", this.bindingSourceHud, "armed", true);
+            var binding = new Binding("Text", this.bindingSourceHud, "armed", true);
 
             binding.Format += (s, e) =>
             {
@@ -1320,12 +1344,12 @@ namespace MissionPlanner.GCSViews
             //we want to at least have one tabpage
             if (tabControlactions.TabPages.Count == 0)
             {
-                tabControlactions.TabPages.Add(tabDashboard); // 04aug2026_DashoardTab
+                //tabControlactions.TabPages.Add(tabDashboard); // 04aug2026_DashboardTab
                 tabControlactions.TabPages.Add(tabGauges);
                 //tabControlactions.TabPages.Add(tabQuick);// test_addingQuicktab_29sep2026
                 tabControlactions.TabPages.Add(tabMapView);
                 tabControlactions.TabPages.Add(tabCamera);
-                tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
+                //tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
                 tabControlactions.SelectedIndex = 0;
             }
 
@@ -6266,8 +6290,8 @@ namespace MissionPlanner.GCSViews
                 return;
 
             // Ignore normal tabs
-            if (clicked == tabDashboard  /* 04aug2026_DashboardTab */ || clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ || clicked == tabMapView
-                ||  clicked==tabCamera /* 05oct2026_CameraTab*/ || clicked == tabScripts /* 29oct2026_joystickScript */) 
+            if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ || clicked == tabMapView
+                ||  clicked== tabCamera /* 05oct2026_CameraTab*/ /* || clicked == tabScripts 29oct2026_joystickScript */) 
                 return;
 
             // Placeholder vehicle tab clicked i.e auv1, auv2 (non gauge auv tab) clicked
@@ -9502,7 +9526,7 @@ namespace MissionPlanner.GCSViews
                             }
                             else if (name == "MAV_GSPD") //gspeed
                             {
-                                ////MessageBox.Show("mav_Gspeed_custom_number:" + n.ToString());
+                                MessageBox.Show("mav_Gspeed_custom_number:" + n.ToString());
                                 mav_Gspeed_custom_number = n;
                                 //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Gspeed_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
                                 this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
@@ -9546,7 +9570,7 @@ namespace MissionPlanner.GCSViews
                                 this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
                                 this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
                             }
-                            else if (name == "MAV_LS1") //leak status // 04july2026_task1
+                            else if (name == "MAV_LEAK") // MAV_LS1//leak status // 04july2026_task1
                             {
                                 mav_lbl_LeakSts_custom_number = n;
 
@@ -9558,10 +9582,10 @@ namespace MissionPlanner.GCSViews
                                     {
                                         double leakValue = System.Convert.ToDouble(e.Value);
 
-                                        e.Value = (leakValue > 2.5) ? "NO LEAK" : "LEAK DETECTED";
+                                        e.Value = (leakValue > 0.5) ? "NO LEAK" : "LEAK DETECTED";
 
-                                        lbl_LeakSts.ForeColor = (leakValue > 2.5) ? Color.White : Color.White;
-                                        lbl_LeakSts.BackColor = (leakValue > 2.5) ? Color.LimeGreen : Color.Red;
+                                        lbl_LeakSts.ForeColor = (leakValue > 0.5) ? Color.White : Color.White;
+                                        lbl_LeakSts.BackColor = (leakValue > 0.5) ? Color.LimeGreen : Color.Red;
                                     }
                                 };
                                 this.lbl_LeakSts.DataBindings.Add(binding);
@@ -9627,7 +9651,7 @@ namespace MissionPlanner.GCSViews
                                     }
                                     else
                                     {
-                                        e.Value = "Eng RT: --";
+                                        e.Value = "Eng RT: --"; 
                                     }
                                 };
 
@@ -9706,10 +9730,7 @@ namespace MissionPlanner.GCSViews
 
             G_batp.Invalidate();
             
-        }
-
-        
-        
+        }                 
 
         private void Gspeed_MouseUp(object sender, MouseEventArgs e)
         {
@@ -9984,17 +10005,18 @@ namespace MissionPlanner.GCSViews
                 if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard && tabControlactions.TabPages[i] != tabQuick /* test_addingQuicktab_29sep2026 */ 
                     && tabControlactions.TabPages[i] != tabMapView
                     && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
-                    && tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */)
+                    //&& tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
+                    )
                 {
                     tabControlactions.TabPages.RemoveAt(i);
                 }
             }
 
-            // 04aug2026_DashboardTab ensure Dashboard exists // later should add this just like other tabs
-            if (!tabControlactions.TabPages.Contains(tabDashboard))
-            {
-                tabControlactions.TabPages.Insert(0, tabDashboard);
-            }
+            // 04aug2026_DashboardTab ensure Dashboard exists 
+            //if (!tabControlactions.TabPages.Contains(tabDashboard))
+            //{
+            //    tabControlactions.TabPages.Insert(0, tabDashboard);
+            //}
 
             if (!tabControlactions.TabPages.Contains(tabMapView))
             {
@@ -10006,10 +10028,10 @@ namespace MissionPlanner.GCSViews
                 tabControlactions.TabPages.Insert(2, tabCamera);
             }
 
-            if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
-            {
-                tabControlactions.TabPages.Insert(3, tabScripts);
-            }
+            //if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
+            //{
+            //    tabControlactions.TabPages.Insert(3, tabScripts);
+            //}
 
 
             //test_addingQuicktab_29sep2026 start

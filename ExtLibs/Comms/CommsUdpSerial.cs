@@ -36,6 +36,7 @@ namespace MissionPlanner.Comms
 
         public string ConfigRef { get; set; } = "";
 
+        public bool SkipPortInput { get; set; } //21nov2026_viaFilePlusConnectUDP
         public UdpSerial()
         {
             //System.Threading.Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
@@ -107,13 +108,30 @@ namespace MissionPlanner.Comms
 
             client.Close();
 
+            // COMMENTED UNDER 21nov2026_viaFilePlusConnectUDP START
+            //var dest = Port;
+
+            //dest = OnSettings("UDP_port" + ConfigRef, dest);
+
+            //if (inputboxreturn.Cancel == OnInputBoxShow("Listern Port",
+            //        "Enter Local port (ensure remote end is already sending)", ref dest)) return;
+            //Port = dest;
+            // COMMENTED UNDER 21nov2026_viaFilePlusConnectUDP END
+
+            // 21nov2026_viaFilePlusConnectUDP START
             var dest = Port;
 
-            dest = OnSettings("UDP_port" + ConfigRef, dest);
+            if (!SkipPortInput)
+            {
+                dest = OnSettings("UDP_port" + ConfigRef, dest);
 
-            if (inputboxreturn.Cancel == OnInputBoxShow("Listern Port",
-                    "Enter Local port (ensure remote end is already sending)", ref dest)) return;
+                if (inputboxreturn.Cancel == OnInputBoxShow("Listern Port",
+                        "Enter Local port (ensure remote end is already sending)", ref dest))
+                    return;
+            }
+
             Port = dest;
+            // 21nov2026_viaFilePlusConnectUDP END
 
             OnSettings("UDP_port" + ConfigRef, Port, true);
 
