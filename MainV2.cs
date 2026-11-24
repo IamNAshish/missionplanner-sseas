@@ -689,8 +689,8 @@ namespace MissionPlanner
         {
 
             InitializeComponent();
-            
-           //07oct2026_maxScreen start
+
+            //07oct2026_maxScreen start
             this.WindowState = FormWindowState.Maximized;
             //this.Resize += Form1_Resize;
             //Prevent the user from resizing the window borders

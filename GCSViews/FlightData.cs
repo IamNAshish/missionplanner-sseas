@@ -10387,6 +10387,37 @@ namespace MissionPlanner.GCSViews
             
         }
 
+        private bool ledButtonIsOn = false;
+        private void btn_LED_Click(object sender, EventArgs e) // 22nov2026_LEDbutton
+        { // this will run simultaniously with hw joystick
+            try
+            {
+                ledButtonIsOn = !ledButtonIsOn;
+
+                int channel = 8;  // Dedicated LED RC channel
+                int pwmOn = 1100;
+                int pwmOff = 1900;
+
+                int pwm = ledButtonIsOn ? pwmOn : pwmOff;
+
+                string code = string.Format(
+                    "Script.SendRC({0}, {1}, True)",
+                    channel,
+                    pwm);
+
+                RunVirtualButtonPythonCommand(code);
+
+                btn_LED.Text = ledButtonIsOn ? "LED ON" : "LED OFF";
+            }
+            catch (Exception ex)
+            {
+                ledButtonIsOn = !ledButtonIsOn;
+
+                CustomMessageBox.Show(
+                    "Failed to send LED RC command: " + ex.Message);
+            }
+        }
+
         public void UpdateFailoverStatus(bool rfAlive, bool rfActive,
     bool satAlive, bool satActive) // 12nov2026_mavfailoverSerial
         {

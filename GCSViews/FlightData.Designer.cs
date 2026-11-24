@@ -103,6 +103,7 @@ namespace MissionPlanner.GCSViews
             this.G_SATCOM_curr = new AGaugeApp.AGauge();
             this.txt_messagebox = new System.Windows.Forms.TextBox();
             this.tableLayoutPanel_gaugeData = new System.Windows.Forms.TableLayoutPanel();
+            this.btn_LED = new MissionPlanner.Controls.MyButton();
             this.lblSATStatus = new System.Windows.Forms.Label();
             this.lblRFStatus = new System.Windows.Forms.Label();
             this.lblGPS2 = new System.Windows.Forms.Label();
@@ -1433,6 +1434,7 @@ namespace MissionPlanner.GCSViews
             // tableLayoutPanel_gaugeData
             // 
             resources.ApplyResources(this.tableLayoutPanel_gaugeData, "tableLayoutPanel_gaugeData");
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btn_LED, 4, 2);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lblSATStatus, 4, 1);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lblRFStatus, 4, 0);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lblGPS2, 2, 3);
@@ -1452,6 +1454,21 @@ namespace MissionPlanner.GCSViews
             this.tableLayoutPanel_gaugeData.Controls.Add(this.BUT_setmode, 1, 1);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_ARM, 0, 0);
             this.tableLayoutPanel_gaugeData.Name = "tableLayoutPanel_gaugeData";
+            // 
+            // btn_LED
+            // 
+            this.btn_LED.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btn_LED.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btn_LED.ColorMouseDown = System.Drawing.Color.Empty;
+            this.btn_LED.ColorMouseOver = System.Drawing.Color.Empty;
+            this.btn_LED.ColorNotEnabled = System.Drawing.Color.Empty;
+            resources.ApplyResources(this.btn_LED, "btn_LED");
+            this.btn_LED.Name = "btn_LED";
+            this.btn_LED.TextColor = System.Drawing.Color.White;
+            this.btn_LED.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
+            this.toolTip1.SetToolTip(this.btn_LED, resources.GetString("btn_LED.ToolTip"));
+            this.btn_LED.UseVisualStyleBackColor = true;
+            this.btn_LED.Click += new System.EventHandler(this.btn_LED_Click);
             // 
             // lblSATStatus
             // 
@@ -4948,6 +4965,7 @@ private AGaugeApp.AGauge G_engineTemp;// 03june26_task2
         private Label lblGPS2;
         private Label lblRFStatus;
         private Label lblSATStatus;
+        private Controls.MyButton btn_LED;
         //private Label label_batp_onGauge;
     }
 }
