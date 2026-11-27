@@ -915,8 +915,8 @@ namespace MissionPlanner
 
                 titlebar = splash?.Text;
 
-                this.Text = "Saif Seas Planner V1.0";
-                titlebar = "Saif Seas Planner V1.0";
+                this.Text = "Saif Seas Planner V1.0_26nov26_1830_GSPD";
+                titlebar = "Saif Seas Planner V1.0_26nov26_1830_GSPD"; // for our version control
 
             }
 
@@ -1831,7 +1831,7 @@ namespace MissionPlanner
                                     DialogResult result = MessageBox.Show(
                                         "Failover application started successfully.\n\n" +
                                         "Do you want to connect Mission Planner to its UDP port?",
-                                        "MAVLink Failover",
+                                        "MAVLink Failover"+ ofd.FileName,
                                         MessageBoxButtons.YesNo,
                                         MessageBoxIcon.Question);
 
@@ -1843,6 +1843,10 @@ namespace MissionPlanner
                                             portname = "14556";
                                         else if (exeName.Contains("SSC_7"))
                                             portname = "14557";
+                                        else if (exeName.Contains("SSC_4"))
+                                            portname = "14554";
+                                        else if (exeName.Contains("SSC_5"))
+                                            portname = "14555";
                                         else
                                         {
                                             MessageBox.Show("Unable to identify vehicle SYSID from executable name.");
@@ -1850,12 +1854,20 @@ namespace MissionPlanner
                                         }
 
                                         // Continue with existing UDP connection workflow
+                                        //comPort.BaseStream = new UdpSerial();
+                                        
                                         comPort.BaseStream = new UdpSerial
                                         {
-                                            SkipPortInput = true
+                                            Port = portname
                                         };
-
                                         _connectionControl.CMB_serialport.Text = "UDP";
+                                        break;
+                                        //comPort.BaseStream = new UdpSerial
+                                        //{
+                                        //    SkipPortInput = true
+                                        //};
+
+                                        //_connectionControl.CMB_serialport.Text = "UDP";
                                     }
                                     else
                                     {

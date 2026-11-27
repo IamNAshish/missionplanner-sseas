@@ -79,7 +79,7 @@ namespace MissionPlanner
                         var itemb = (GMapMarkerBoat)item;
 
                         // 18aug2026_task1_IP start
-                        string ipLastOctet = "NO IP";
+                        string ipLastOctet = "";//"NO IP";
                         var port = MainV2.Comports.FirstOrDefault(p => p.MAV == MAV);
                         if (port != null)
                         {
@@ -168,7 +168,7 @@ namespace MissionPlanner
                 //    MAV.cs.target_bearing) // commented orginal code under // 22july2026_colorBoatsFlightData
 
                 // 18aug2026_task1_ip start
-                string ipLastOctet = "NO IP";
+                string ipLastOctet = "";//"NO IP";
 
                 var port = MainV2.Comports.FirstOrDefault(p => p.MAV == MAV);
 

@@ -468,24 +468,24 @@ namespace MissionPlanner.GCSViews
             //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "groundspeed", true));
             //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "groundspeed", true));
 
+            // 26nov2026_test1 START
+            //Binding binding0 = new Binding("Value0", this.bindingSourceGaugesTab, "groundspeed", true);
+            //binding0.Format += (s, e) =>
+            //{
+            //    if (e.Value != null)
+            //        e.Value = System.Convert.ToDouble(e.Value) * 1.944;
+            //};
+            //this.Gspeed.DataBindings.Add(binding0);
 
-            Binding binding0 = new Binding("Value0", this.bindingSourceGaugesTab, "groundspeed", true);
-            binding0.Format += (s, e) =>
-            {
-                if (e.Value != null)
-                    e.Value = System.Convert.ToDouble(e.Value) * 1.944;
-            };
-            this.Gspeed.DataBindings.Add(binding0);
+            //Binding binding1 = new Binding("Value1", this.bindingSourceGaugesTab, "groundspeed", true);
 
-            Binding binding1 = new Binding("Value1", this.bindingSourceGaugesTab, "groundspeed", true);
-
-            binding1.Format += (s, e) =>
-            {
-                if (e.Value != null)
-                    e.Value = System.Convert.ToDouble(e.Value) * 1.943844;
-            };
-            this.Gspeed.DataBindings.Add(binding1);
-
+            //binding1.Format += (s, e) =>
+            //{
+            //    if (e.Value != null)
+            //        e.Value = System.Convert.ToDouble(e.Value) * 1.943844;
+            //};
+            //this.Gspeed.DataBindings.Add(binding1);
+            // 26nov2026_test1 END
 
             // 07july2026_task2  start
             //simple code  //
@@ -568,9 +568,17 @@ namespace MissionPlanner.GCSViews
             b = new Binding("Text", bindingSourceHud, "distTraveled", true);
             b.Format += (s, e) =>
             {
-                //e.Value = $"Dist Traveled: {e.Value}m";
+                //if (e.Value != null)
+                //    e.Value = $"Dist. travelled: {System.Convert.ToInt16(e.Value)}m";
                 if (e.Value != null)
-                    e.Value = $"Dist Traveled: {System.Convert.ToInt16(e.Value)}m";
+                {
+                    double distance = System.Convert.ToDouble(e.Value);
+
+                    if (distance >= 1000)
+                        e.Value = $"Dist. travelled: {(distance / 1000):F2} km";
+                    else
+                        e.Value = $"Dist. travelled: {distance:F0} m";
+                }
 
             };
             lbl_distTraveled.DataBindings.Add(b);
@@ -3286,6 +3294,14 @@ namespace MissionPlanner.GCSViews
                
                 tabControlactions.Controls.Add(tabQuick);
                 tabQuickVisible = true;
+                //addQuicktabToolStripMenuItem.Text = "Remove Quicktab";
+            }
+            else
+            {
+                tabControlactions.Controls.Remove(tabQuick);
+                tabQuickVisible = false;
+                //addQuicktabToolStripMenuItem.Text = "Add Quicktab";
+
             }
             
         }
@@ -9526,7 +9542,7 @@ namespace MissionPlanner.GCSViews
                             }
                             else if (name == "MAV_GSPD") //gspeed
                             {
-                                MessageBox.Show("mav_Gspeed_custom_number:" + n.ToString());
+                                //MessageBox.Show("mav_Gspeed_custom_number:" + n.ToString());
                                 mav_Gspeed_custom_number = n;
                                 //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Gspeed_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
                                 this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
@@ -10190,16 +10206,16 @@ namespace MissionPlanner.GCSViews
                         if (!IsValidSurfaceBoat(port))
                             continue;
 
-                        // 18aug2026_task1_IP start
-                        //var udp = port.BaseStream as UdpSerialConnect;
-                        //string ipLastOctet = "NO IP";
-                        //if (udp?.RemoteIpEndPoint?.Address != null)
-                        //{
-                        //    var ip = udp.RemoteIpEndPoint.Address.ToString();
-                        //    // Get final octet
-                        //    ipLastOctet = ip.Split('.').Last();
-                        //}
-                        string ipLastOctet = port != null ? "("+GetVehicleIpLastOctet(port)+")" : "NO IP";
+                    // 18aug2026_task1_IP start
+                    //var udp = port.BaseStream as UdpSerialConnect;
+                    //string ipLastOctet = "NO IP";
+                    //if (udp?.RemoteIpEndPoint?.Address != null)
+                    //{
+                    //    var ip = udp.RemoteIpEndPoint.Address.ToString();
+                    //    // Get final octet
+                    //    ipLastOctet = ip.Split('.').Last();
+                    //}
+                    string ipLastOctet = port != null ? "(" + GetVehicleIpLastOctet(port) + ")" : "";//"NO IP";
                         // 18aug2026_task1_IP end
 
                         string gps_string;
@@ -10407,7 +10423,7 @@ namespace MissionPlanner.GCSViews
 
                 RunVirtualButtonPythonCommand(code);
 
-                btn_LED.Text = ledButtonIsOn ? "LED ON" : "LED OFF";
+                btn_LED.Text = ledButtonIsOn ? "FLASH ON" : "FLASH OFF";
             }
             catch (Exception ex)
             {

@@ -12,7 +12,7 @@
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application. Do not use the same AppId value in installers for other applications.
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
-AppId={{B274FF61-3997-458E-BBF2-54A3B8DA50FB}
+AppId={{48602578-BF04-421C-833A-83658CBDB4AC}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ;AppVerName={#MyAppName} {#MyAppVersion}
@@ -27,7 +27,7 @@ OutputDir=Output
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern dynamic
-OutputBaseFilename=SaifSeasMP_setup_v1.0_GCS4_23nov_1050
+OutputBaseFilename=SaifSeasMP_setup_v1.0_26nov26_1830_GSPD
 ;MissionPlanner_Setup_v1.0
 
 
