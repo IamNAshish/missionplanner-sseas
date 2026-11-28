@@ -915,9 +915,8 @@ namespace MissionPlanner
 
                 titlebar = splash?.Text;
 
-                this.Text = "Saif Seas Planner V1.0_26nov26_1830_GSPD";
-                titlebar = "Saif Seas Planner V1.0_26nov26_1830_GSPD"; // for our version control
-
+                this.Text = "Saif Seas Planner V1.0_27nov26_1720_postTrial";
+                titlebar = "Saif Seas Planner V1.0_27nov26_1720_postTrial"; // for our version control
             }
 
             if (!MONO) // windows only

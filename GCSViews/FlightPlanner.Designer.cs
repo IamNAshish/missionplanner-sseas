@@ -1896,6 +1896,10 @@ namespace MissionPlanner.GCSViews
         private Panel panel6;
         public CheckBox checkBox_multiplePlans;
         private Button btn_seeAllPlans;
+        public MyButton btn_SwarmRun;
+        public CheckBox checkBox_BackupVehicle;
+        private Timer timer_BackupVehicle;
+        private FlowLayoutPanel legendPanel;
         private DataGridViewComboBoxColumn Command;
         private DataGridViewTextBoxColumn Param1;
         private DataGridViewTextBoxColumn Param2;
@@ -1917,9 +1921,5 @@ namespace MissionPlanner.GCSViews
         private DataGridViewTextBoxColumn Dist;
         private DataGridViewTextBoxColumn AZ;
         private DataGridViewTextBoxColumn TagData;
-        public MyButton btn_SwarmRun;
-        public CheckBox checkBox_BackupVehicle;
-        private Timer timer_BackupVehicle;
-        private FlowLayoutPanel legendPanel;
     }
 }

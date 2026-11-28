@@ -9473,9 +9473,72 @@ namespace MissionPlanner.GCSViews
             // RESIZE_FEATURE_END
         }
 
-        int kk = 0;
+        
+        private void AddClampedGaugeBindings(Control gauge, string dataMember, float minValue, float maxValue) // 27nov2026_RestrictGauge2Max
+        {
+            Binding binding0 = new Binding("Value0", bindingSourceGaugesTab, dataMember, true);
+
+            binding0.Format += (s, e) =>
+            {
+                if (e.Value == null)
+                {
+                    e.Value = minValue;
+                    return;
+                }
+
+                double value;
+
+                if (double.TryParse(
+                    e.Value.ToString(),
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out value)
+                    && !double.IsNaN(value)
+                    && !double.IsInfinity(value))
+                {
+                    e.Value = (float)Math.Max(
+                        minValue, Math.Min(maxValue, value));
+                }
+                else
+                {
+                    e.Value = minValue;
+                }
+            };
+
+            Binding binding1 = new Binding(
+                "Value1", bindingSourceGaugesTab, dataMember, true);
+
+            binding1.Format += (s, e) =>
+            {
+                if (e.Value == null)
+                {
+                    e.Value = minValue;
+                    return;
+                }
+
+                double value;
+
+                if (double.TryParse(
+                    e.Value.ToString(),
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out value)
+                    && !double.IsNaN(value)
+                    && !double.IsInfinity(value))
+                {
+                    e.Value = (float)Math.Max(
+                        minValue, Math.Min(maxValue, value));
+                }
+                else
+                {
+                    e.Value = minValue;
+                }
+            };
+
+            gauge.DataBindings.Add(binding0);
+            gauge.DataBindings.Add(binding1);
+        }
         int mav_batp_custom_number = 0;
-        int G_batp_captext = 0;
         private void assignCustomFields()//(object sender, EventArgs e) //not only ref to double click check ref before del
         {
             ///test 01june26
@@ -9529,39 +9592,49 @@ namespace MissionPlanner.GCSViews
                         {
                             if (name == "MAV_BATP")
                             {
-                                //MessageBox.Show(n.ToString());
                                 mav_batp_custom_number = n;
                                 //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_batp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
-                                this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
-                                this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
+                                //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END  
+                                AddClampedGaugeBindings(this.G_batp, "customfield" + mav_batp_custom_number,
+                                    this.G_batp.MinValue, this.G_batp.MaxValue); // 27nov2026_RestrictGauge2Max
 
-                                //lets see if this gives error
-                                //var temp = new Binding("Text", this.bindingSourceHud, "customfield" + mav_batp_custom_number, true);
-                                //G_batp_captext = Convert.ToInt16(temp);
 
                             }
                             else if (name == "MAV_GSPD") //gspeed
                             {
-                                //MessageBox.Show("mav_Gspeed_custom_number:" + n.ToString());
                                 mav_Gspeed_custom_number = n;
                                 //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Gspeed_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
-                                this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
-                                this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
+                                //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.Gspeed, "customfield" + mav_Gspeed_custom_number,
+                                    this.Gspeed.MinValue,this.Gspeed.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
                             else if (name == "MAV_RPM")//"MAV_CSR")//Grpm
                             {
-                                //MessageBox.Show("mav_Grpm_custom_number:" + n.ToString());
                                 mav_Grpm_custom_number = n;
                                 //this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Grpm_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Grpm_custom_number, true));//bindingSourceGaugesTab
-                                this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_Grpm_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Grpm_custom_number, true));//bindingSourceGaugesTab
+                                //this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_Grpm_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.G_RPM, "customfield" + mav_Grpm_custom_number,
+                                    this.G_RPM.MinValue,this.G_RPM.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
                             else if (name == "MAV_ET")//engine temp
                             {
                                 mav_G_engineTemp_custom_number = n;
                                 //this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_engineTemp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_engineTemp_custom_number, true));//bindingSourceGaugesTab
-                                this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_engineTemp_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_engineTemp_custom_number, true));//bindingSourceGaugesTab
+                                //this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_engineTemp_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.G_engineTemp, "customfield" + mav_G_engineTemp_custom_number,
+                                    this.G_engineTemp.MinValue,this.G_engineTemp.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
                             else if (name == "MAV_WF")//water flow
                             {
@@ -9575,16 +9648,23 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_FUEL")//fuel
                             {
                                 mav_G_fuel_custom_number = n;
-                                //this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_fuel_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_fuel_custom_number, true));//bindingSourceGaugesTab
-                                this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_fuel_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_fuel_custom_number, true));//bindingSourceGaugesTab
+                                //this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_fuel_custom_number, true));//bindingSourceGaugesTab
+                                // 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.G_fuel,"customfield" + mav_G_fuel_custom_number,
+                                    this.G_fuel.MinValue,this.G_fuel.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
                             else if (name == "MAV_WT")//water flow temp
                             {
                                 mav_G_waterflowTemp_custom_number = n;
-                                //this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_waterflowTemp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
-                                this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
+                                //this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.G_waterflowTemp, "customfield" + mav_G_waterflowTemp_custom_number,
+                                    this.G_waterflowTemp.MinValue, this.G_waterflowTemp.MaxValue); // 27nov2026_RestrictGauge2Max
+
                             }
                             else if (name == "MAV_LEAK") // MAV_LS1//leak status // 04july2026_task1
                             {
@@ -9631,16 +9711,24 @@ namespace MissionPlanner.GCSViews
                             {
                                 mav_G_SATCOM_curr_number = n;
                                 //this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_SATCOM_curr_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_SATCOM_curr_number, true));//bindingSourceGaugesTab
-                                this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_SATCOM_curr_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_SATCOM_curr_number, true));//bindingSourceGaugesTab
+                                //this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_SATCOM_curr_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.G_SATCOM_curr, "customfield" + mav_G_SATCOM_curr_number,
+                                    this.G_SATCOM_curr.MinValue,this.G_SATCOM_curr.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
 
                             else if (name == "MAV_ST") //G_silencer_temp
                             {
                                 mav_G_silencerTemp_number = n;
                                 //this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_silencerTemp_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_silencerTemp_number, true));//bindingSourceGaugesTab
-                                this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_silencerTemp_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max START
+                                //this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_silencerTemp_number, true));//bindingSourceGaugesTab
+                                //this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_silencerTemp_number, true));//bindingSourceGaugesTab
+                                //commented under 27nov2026_RestrictGauge2Max END
+                                AddClampedGaugeBindings(this.G_silencerTemp, "customfield" + mav_G_silencerTemp_number,
+                                    this.G_silencerTemp.MinValue,this.G_silencerTemp.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
                             else if (name == "MAV_ENGRT") //06oct2026_lblEngineRuntime
                             {
@@ -10432,6 +10520,11 @@ namespace MissionPlanner.GCSViews
                 CustomMessageBox.Show(
                     "Failed to send LED RC command: " + ex.Message);
             }
+        }
+
+        private void quickView1_PaintSurface(object sender, SkiaSharp.Views.Desktop.SKPaintSurfaceEventArgs e)
+        {
+
         }
 
         public void UpdateFailoverStatus(bool rfAlive, bool rfActive,
