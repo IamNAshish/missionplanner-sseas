@@ -50,9 +50,6 @@ using MissionPlanner.WebServer;
 using System.Speech.Synthesis; //01july2026_task1
 
 
-
-
-
 namespace MissionPlanner
 {
     
@@ -915,8 +912,8 @@ namespace MissionPlanner
 
                 titlebar = splash?.Text;
 
-                this.Text = "Saif Seas Planner V1.0_27nov26_1720_postTrial";
-                titlebar = "Saif Seas Planner V1.0_27nov26_1720_postTrial"; // for our version control
+                this.Text = "Saif Seas Planner V1.0_02Dec26_1425_mapingauge";
+                titlebar = "Saif Seas Planner V1.0_02Dec26_1425_mapingauge"; // for our version control
             }
 
             if (!MONO) // windows only

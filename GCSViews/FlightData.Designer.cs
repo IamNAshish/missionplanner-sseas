@@ -853,7 +853,6 @@ namespace MissionPlanner.GCSViews
             this.tabControlactions.Controls.Add(this.tablogbrowse);
             this.tabControlactions.Controls.Add(this.tabPage_Dynamics);
             this.tabControlactions.Controls.Add(this.tabPage_hud1);
-            this.tabControlactions.Controls.Add(this.tabMapView);
             this.tabControlactions.Controls.Add(this.tabCamera);
             resources.ApplyResources(this.tabControlactions, "tabControlactions");
             this.tabControlactions.Name = "tabControlactions";
@@ -1117,7 +1116,6 @@ namespace MissionPlanner.GCSViews
             this.tabGauges.Name = "tabGauges";
             this.tabGauges.UseVisualStyleBackColor = true;
             this.tabGauges.DoubleClick += new System.EventHandler(this.tabGauges_DoubleClick);
-            this.tabGauges.Resize += new System.EventHandler(this.tabPage1_Resize);
             // 
             // Galt2
             // 

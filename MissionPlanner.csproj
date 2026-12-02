@@ -1224,9 +1224,7 @@
   </ItemGroup>
 	<!--  20july2026_p1 start -->
 	<ItemGroup>
-		<Compile Update="MainV2.cs">
-			<SubType>Form</SubType>
-		</Compile>
+		<Compile Update="MainV2.cs" />
 
 		<Compile Update="MainV2.Designer.cs">
 			<DependentUpon>MainV2.cs</DependentUpon>

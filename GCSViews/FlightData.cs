@@ -76,8 +76,12 @@ namespace MissionPlanner.GCSViews
         PictureBox _picLogExport;
         PictureBox _picCameraMiniToggle;
         PictureBox _picjoystick; // 07june26_task1
-
         PictureBox _picPreFlightHealthCheck; // 07nov2026_preflightHealth
+        PictureBox _picSignalStrength; // 30nov2026_signalIcon
+        System.Windows.Forms.Label lbl_ArmDisarm_onMAP; // 30nov2026_ArmIcon
+        PictureBox _picMode; // 30nov2026_ModeIcon
+        PictureBox _picRF;
+
 
 
         // Left side (HUD + Actions tabs) collapse/expand
@@ -387,14 +391,32 @@ namespace MissionPlanner.GCSViews
             log.Info("Ctor Start");
             InitializeComponent();
 
-            // 04oct2026_MapTab: Move the entire left-panel map area (tableMap) into the new "Map" tab
-            // in the right panel so it is accessible as a tab alongside tabGauges, tabDashboard, etc.
-            // MainH.Panel1 is collapsed since its content now lives in tabMapView.
+            // 02dec2026_MapinGauge START
+            // Keep the map beside the gauges on the live vehicle page.
+            var gaugeLayout = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                Size = tabGauges.ClientSize
+            };
+            if (tabGauges.ClientSize.Width > 100)
+                gaugeLayout.SplitterDistance = tabGauges.ClientSize.Width / 2;
+            var gaugeControls = tabGauges.Controls.Cast<Control>().ToArray();
+            foreach (Control control in gaugeControls)
+            {
+                tabGauges.Controls.Remove(control);
+                gaugeLayout.Panel2.Controls.Add(control);
+            }
+            gaugeLayout.Panel2.Resize += tabPage1_Resize;
+            tabGauges.Controls.Add(gaugeLayout);
+            // 02dec2026_MapinGauge STOP
+
             if (MainH.Panel1.Controls.Contains(tableMap))
             {
                 MainH.Panel1.Controls.Remove(tableMap);
                 tableMap.Dock = DockStyle.Fill;
-                tabMapView.Controls.Add(tableMap);
+                //tabMapView.Controls.Add(tableMap); COMMENTED UNDER 02dec2026_MapinGauge
+                gaugeLayout.Panel1.Controls.Add(tableMap); // 02dec2026_MapinGauge
             }
             MainH.Panel1Collapsed = true;
 
@@ -416,14 +438,15 @@ namespace MissionPlanner.GCSViews
 
 
             // 10june26_task1 start
-            //Move hud1 from tabPage_hud1 to tabGauges and configure to show only roll/ pitch
+            //Move hud1 into the gauge side of the map/gauge split.
             if (tabPage_hud1.Controls.Contains(hud1))
             {
                 tabPage_hud1.Controls.Remove(hud1);
             }
-            if (!tabGauges.Controls.Contains(hud1))
+            if (!gaugeLayout.Panel2.Controls.Contains(hud1)) // COMMENTED UNDER 02DEC2026_MapinGauge -> if (!tabGauges.Controls.Contains(hud1)) 
             {
-                tabGauges.Controls.Add(hud1);
+                // tabGauges.Controls.Add(hud1); COMMENTED UNDER 02DEC2026_MapinGauge 
+                gaugeLayout.Panel2.Controls.Add(hud1); // 02dec2026_MapinGauge
                 hud1.Dock = DockStyle.None;
             }
 
@@ -594,11 +617,20 @@ namespace MissionPlanner.GCSViews
                         double signalValue = System.Convert.ToDouble(e.Value);
                         //e.Value = "Signal: " + e.Value; //+ hud1.datetime.ToString("HH:mm:ss");
                         if (signalValue >= 80)
-                            e.Value = "Signal: GOOD";
+                            { 
+                                e.Value = "Signal: GOOD";
+                                _picSignalStrength.BackColor = Color.LimeGreen;
+                            }
                         else if (signalValue < 80 && signalValue > 1)
-                            e.Value = "Signal: FAIR";
+                            { 
+                                e.Value = "Signal: FAIR";
+                                _picSignalStrength.BackColor = Color.YellowGreen;
+                            }
                         else if (signalValue <= 1)
-                            e.Value = "Signal: BAD";                      
+                            { 
+                                e.Value = "Signal: BAD";
+                                _picSignalStrength.BackColor = Color.Gray;
+                            }                      
 
                     };
 
@@ -1355,7 +1387,6 @@ namespace MissionPlanner.GCSViews
                 //tabControlactions.TabPages.Add(tabDashboard); // 04aug2026_DashboardTab
                 tabControlactions.TabPages.Add(tabGauges);
                 //tabControlactions.TabPages.Add(tabQuick);// test_addingQuicktab_29sep2026
-                tabControlactions.TabPages.Add(tabMapView);
                 tabControlactions.TabPages.Add(tabCamera);
                 //tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
                 tabControlactions.SelectedIndex = 0;
@@ -4217,7 +4248,9 @@ namespace MissionPlanner.GCSViews
             if (!_leftPanelUserCollapsed && !controlsEmpty && !panelVisible)
                 MainH.Panel1Collapsed = false;
 
-            MainH.Panel1Collapsed = true;  // 04oct2026_MapTab: left panel is always collapsed since tableMap moved to tabMapView
+            // COMMENTED UNDER 02DEC2026_MapinGauge MainH.Panel1Collapsed = true;  // 04oct2026_MapTab: left panel is always collapsed since tableMap moved to tabMapView
+            MainH.Panel1Collapsed = true;  // 02DEC2026_MapinGauge The map now lives in the gauge split panel. 
+
 
             UpdateLeftPanelToggleUi();
         }
@@ -4295,7 +4328,7 @@ namespace MissionPlanner.GCSViews
                 return;
 
             // 04oct2026_MapTab: The left panel (MainH.Panel1) is always collapsed because
-            // tableMap has been moved to tabMapView. Hide the toggle button accordingly.
+            // The map is displayed beside the gauges, so the old left panel stays collapsed.
             _butToggleLeftPanel.Visible = false;
 
             try
@@ -6228,7 +6261,7 @@ namespace MissionPlanner.GCSViews
         private void SwapHud1AndMap()
         {
             // 04oct2026_MapTab: SwapHud1AndMap is disabled because tableMap has been moved to
-            // tabMapView (the "Map" tab in the right panel). The map and HUD are now in separate tabs.
+            // The map and gauges share the vehicle page, so swapping the HUD with the map is unnecessary.
             // This swap functionality is no longer applicable in the current layout.
             return;
         }
@@ -6306,7 +6339,7 @@ namespace MissionPlanner.GCSViews
                 return;
 
             // Ignore normal tabs
-            if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ || clicked == tabMapView
+            if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ /*|| clicked == tabMapView  COMMENTED UNDER 02DEC2026_MapinGauge*/
                 ||  clicked== tabCamera /* 05oct2026_CameraTab*/ /* || clicked == tabScripts 29oct2026_joystickScript */) 
                 return;
 
@@ -8147,6 +8180,53 @@ namespace MissionPlanner.GCSViews
             toolTip1.SetToolTip(_picPreFlightHealthCheck, "pre-flight health check");
             // 07nov2026_preflightHealth end
 
+            // 30nov2026_signalIcon START
+            _picSignalStrength = new PictureBox
+            {
+                Name = "picSignalStrength",
+                Size = new Size(36, 36),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Cursor = Cursors.Hand,
+                TabStop = false,
+                BackColor = Color.Transparent
+            };
+            try
+            {
+                var bmp = global::MissionPlanner.Properties.Resources.signal_strength_icon;
+                if (bmp != null)
+                    _picSignalStrength.Image = (Bitmap)bmp.Clone();
+                    _picSignalStrength.BackColor = Color.Gray;
+                    //_picSignalStrength.Parent = FlightPlanner.instance.MainMap; // Replace MainMap with your map variable name
+                    
+            }
+            catch
+            {
+            }            
+
+            splitContainer1.Panel2.Controls.Add(_picSignalStrength);
+            _picSignalStrength.BringToFront();
+            toolTip1.SetToolTip(_picSignalStrength, "SignalStrength");
+            // 30nov2026_signalIcon END
+
+            // 30nov2026_ArmIcon START
+            lbl_ArmDisarm_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbl_ArmDisarm_onMAP",
+                Text = "ARM",
+                AutoSize = true,
+                ForeColor = Color.White,
+                BackColor = Color.Gray,
+                Font = new Font("Arial", 10, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                //Padding = new Padding(6, 4),
+                Cursor = Cursors.Hand
+            };
+
+            splitContainer1.Panel2.Controls.Add(lbl_ArmDisarm_onMAP);
+            lbl_ArmDisarm_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_ArmDisarm_onMAP, "Arm / Disarm Status");
+
+            // 30nov2026_ArmIcon END
 
             LayoutMapOverlayToolButtons();
             LayoutCameraMiniToggleButton();
@@ -8222,26 +8302,44 @@ namespace MissionPlanner.GCSViews
             var x = Math.Max(4, splitContainer1.Panel2.ClientSize.Width - _picOfflineMaps.Width - marginFromRight);
             _picOfflineMaps.Location = new Point(x, topY);
 
+            int top = _picOfflineMaps.Bottom;
+
             if (_picLogExport != null && !_picLogExport.IsDisposed)
             {
                 _picLogExport.Location = new Point(x, _picOfflineMaps.Bottom + gap);
+                top = _picLogExport.Bottom;
             }
 
             if (_picjoystick != null && !_picjoystick.IsDisposed)
             {
-                var top = _picLogExport != null && !_picLogExport.IsDisposed ? _picLogExport.Bottom : _picOfflineMaps.Bottom;
                 _picjoystick.Location = new Point(x, top + gap);
+                top = _picjoystick.Bottom;
             }
             // 07nov2026_preflightHealth start
             if (_picPreFlightHealthCheck != null && !_picPreFlightHealthCheck.IsDisposed)
             {
-                var top = _picjoystick != null && !_picjoystick.IsDisposed
-                    ? _picjoystick.Bottom
-                    : _picLogExport.Bottom;
-
-                _picPreFlightHealthCheck.Location =new Point(x, top + gap);
+                _picPreFlightHealthCheck.Location = new Point(x, top + gap);
+                top = _picPreFlightHealthCheck.Bottom;
             }
             // 07nov2026_preflightHealth end
+
+            // 30nov2026_signalIcon START
+            if (_picSignalStrength != null && !_picSignalStrength.IsDisposed)
+            {
+                _picSignalStrength.Location = new Point(x, top + gap);
+                top = _picSignalStrength.Bottom;
+            }
+            // 30nov2026_signalIcon END
+
+            // 30nov2026_ArmIcon START
+            if (lbl_ArmDisarm_onMAP != null && !lbl_ArmDisarm_onMAP.IsDisposed)
+            {
+                lbl_ArmDisarm_onMAP.Location = new Point(x, top + gap);
+                top = lbl_ArmDisarm_onMAP.Bottom;
+            }
+            // 30nov2026_ArmIcon END
+
+
         }
 
 
@@ -8896,7 +8994,7 @@ namespace MissionPlanner.GCSViews
         }
         private void G_fuel_DoubleClick(object sender, EventArgs e)
         {
-            PopoutGaugeCloned_Circular(g_fuel_popout, val => g_fuel_popout = val, G_fuel, "Fuel", new Size(250, 250));
+            PopoutGaugeCloned(g_fuel_popout, val => g_fuel_popout = val, G_fuel, "Fuel", new Size(250, 250));
         }
 
         
@@ -10107,7 +10205,6 @@ namespace MissionPlanner.GCSViews
                   // test_addingQuicktab_29sep2026 orginal code -> if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard )
                     
                 if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard && tabControlactions.TabPages[i] != tabQuick /* test_addingQuicktab_29sep2026 */ 
-                    && tabControlactions.TabPages[i] != tabMapView
                     && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
                     //&& tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
                     )
@@ -10122,14 +10219,9 @@ namespace MissionPlanner.GCSViews
             //    tabControlactions.TabPages.Insert(0, tabDashboard);
             //}
 
-            if (!tabControlactions.TabPages.Contains(tabMapView))
-            {
-                tabControlactions.TabPages.Insert(1, tabMapView);
-            }
-
             if (!tabControlactions.TabPages.Contains(tabCamera)) // 05oct2026_cameraTab
             {
-                tabControlactions.TabPages.Insert(2, tabCamera);
+                tabControlactions.TabPages.Insert(Math.Min(2, tabControlactions.TabPages.Count), tabCamera);
             }
 
             //if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
