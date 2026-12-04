@@ -643,6 +643,16 @@ namespace MissionPlanner.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap engine_icon {
+            get {
+                object obj = ResourceManager.GetObject("engine_icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap eye_close {
             get {
                 object obj = ResourceManager.GetObject("eye_close", resourceCulture);
@@ -1027,6 +1037,16 @@ namespace MissionPlanner.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap LeakIcon {
+            get {
+                object obj = ResourceManager.GetObject("LeakIcon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap light_01 {
             get {
                 object obj = ResourceManager.GetObject("light_01", resourceCulture);
@@ -1309,6 +1329,16 @@ namespace MissionPlanner.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap messageIcon {
+            get {
+                object obj = ResourceManager.GetObject("messageIcon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap MinimOSD {
             get {
                 object obj = ResourceManager.GetObject("MinimOSD", resourceCulture);
@@ -1362,6 +1392,16 @@ namespace MissionPlanner.Properties {
         internal static System.Drawing.Bitmap no_video {
             get {
                 object obj = ResourceManager.GetObject("no-video", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap noLeakIcon {
+            get {
+                object obj = ResourceManager.GetObject("noLeakIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

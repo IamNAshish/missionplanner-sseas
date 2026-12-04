@@ -79,9 +79,16 @@ namespace MissionPlanner.GCSViews
         PictureBox _picPreFlightHealthCheck; // 07nov2026_preflightHealth
         PictureBox _picSignalStrength; // 30nov2026_signalIcon
         System.Windows.Forms.Label lbl_ArmDisarm_onMAP; // 30nov2026_ArmIcon
+        System.Windows.Forms.Label lbl_RFsts_onMAP; // 04dec2026_RFsts_onMAP
+        System.Windows.Forms.Label lbl_SATsts_onMAP; // 04dec2026_SATsts_onMAP
+
+        System.Windows.Forms.Label lbl_DistTravelled_onMAP; // 04dec2026_DistTravelled_onMAP
         PictureBox _picMode; // 30nov2026_ModeIcon
         PictureBox _picRF;
 
+        PictureBox _picEngineSts; // 03Dec2026_EngStsIcon
+        PictureBox _picLeakStsOnMAP; // 04dec2026_LeakStsOnMAP
+        PictureBox _picShowMsgOnMAP; // 04dec2026_showMsgOnMAP
 
 
         // Left side (HUD + Actions tabs) collapse/expand
@@ -169,6 +176,8 @@ namespace MissionPlanner.GCSViews
         GMapMarker marker;
 
         int messagecount;
+        int messageListCount = -1;
+        private TextBox messagesTabTextBox;
 
         //whether or not the output console has already started
         bool outputwindowstarted;
@@ -433,6 +442,23 @@ namespace MissionPlanner.GCSViews
             }
             // 04aug2026_DashboardTab end // message box in dashboard end
 
+            // Keep a separate message view in the Messages tab. A WinForms
+            // control can only belong to one parent, and txt_messagebox is
+            // also used by the dashboard panel above.
+            messagesTabTextBox = new TextBox
+            {
+                Name = "messagesTabTextBox",
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Vertical,
+                Dock = DockStyle.Fill,
+                BackColor = txt_messagebox.BackColor,
+                ForeColor = txt_messagebox.ForeColor
+            };
+            tabPagemessages.Controls.Add(messagesTabTextBox);
+            messagesTabTextBox.BringToFront();
+            Messagetabtimer.Start();
+
 
             //tabControlactions.SelectedTab = tabQuick; // 15july2026_task2
 
@@ -583,7 +609,7 @@ namespace MissionPlanner.GCSViews
                     e.Value = $"D2WP ({currentWp}/{totalWp}) = {e.Value} m"; // 15july2026_task1
                     
                 };
-            //lbl_disttowp.DataBindings.Add(b); //09oct2026_removeD2WP
+            lbl_disttowp.DataBindings.Add(b); //09oct2026_removeD2WP
             // 10july2026_disttowp end
 
 
@@ -602,8 +628,9 @@ namespace MissionPlanner.GCSViews
                     else
                         e.Value = $"Dist. travelled: {distance:F0} m";
                 }
-
+                lbl_DistTravelled_onMAP.Text = e.Value.ToString(); //04dec2026_DistTravelled_onMAP
             };
+            //lbl_DistTravelled_onMAP.DataBindings.Add(b); // 04dec2026_DistTravelled_onMAP
             lbl_distTraveled.DataBindings.Add(b);
             //lbl_distTraveled end
 
@@ -619,18 +646,18 @@ namespace MissionPlanner.GCSViews
                         if (signalValue >= 80)
                             { 
                                 e.Value = "Signal: GOOD";
-                                _picSignalStrength.BackColor = Color.LimeGreen;
-                            }
+                                _picSignalStrength.BackColor = Color.LimeGreen; // 30nov2026_signalIcon
+                        }
                         else if (signalValue < 80 && signalValue > 1)
                             { 
                                 e.Value = "Signal: FAIR";
-                                _picSignalStrength.BackColor = Color.YellowGreen;
-                            }
+                                _picSignalStrength.BackColor = Color.YellowGreen;// 30nov2026_signalIcon
+                        }
                         else if (signalValue <= 1)
                             { 
                                 e.Value = "Signal: BAD";
-                                _picSignalStrength.BackColor = Color.Gray;
-                            }                      
+                                _picSignalStrength.BackColor = Color.Gray;// 30nov2026_signalIcon
+                        }                      
 
                     };
 
@@ -751,6 +778,7 @@ namespace MissionPlanner.GCSViews
                     lbl_ARM.BackColor = armed
                         ? Color.LimeGreen
                         : Color.Red;
+                    lbl_ArmDisarm_onMAP.BackColor = armed ? Color.LimeGreen : Color.Gray; // 30nov2026_ArmIcon
 
                 }
             };
@@ -1388,6 +1416,7 @@ namespace MissionPlanner.GCSViews
                 tabControlactions.TabPages.Add(tabGauges);
                 //tabControlactions.TabPages.Add(tabQuick);// test_addingQuicktab_29sep2026
                 tabControlactions.TabPages.Add(tabCamera);
+                tabControlactions.TabPages.Add(tabPagemessages);
                 //tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
                 tabControlactions.SelectedIndex = 0;
             }
@@ -1675,6 +1704,7 @@ namespace MissionPlanner.GCSViews
 
         private void BUT_ARM_Click(object sender, EventArgs e)
         {
+           
             if (!MainV2.comPort.BaseStream.IsOpen)
                 return;
 
@@ -5471,24 +5501,36 @@ namespace MissionPlanner.GCSViews
 
         private void Messagetabtimer_Tick(object sender, EventArgs e)
         {
-            var messagetime = MainV2.comPort.MAV.cs.messages.LastOrDefault().time;
-            if (messagecount != messagetime.toUnixTime())
+            try
             {
-                try
+                var messages = MainV2.comPort?.MAV?.cs?.messages;
+                if (messages == null)
+                    return;
+
+                var latestMessageTime = messages.Count > 0
+                    ? messages[messages.Count - 1].time.toUnixTime()
+                    : 0;
+                if (messagecount != latestMessageTime || messageListCount != messages.Count)
                 {
                     StringBuilder message = new StringBuilder();
-                    MainV2.comPort.MAV.cs.messages.ForEach(x =>
+                    foreach (var item in messages)
                     {
-                        message.Insert(0, x.Item1 + " : " + x.Item2 + "\r\n");
-                    });
-                    txt_messagebox.Text = message.ToString();
+                        message.Insert(0, item.Item1 + " : " + item.Item2 + "\r\n");
+                    }
 
-                    messagecount = messagetime.toUnixTime();
+                    var text = message.ToString();
+                    if (txt_messagebox.Text != text)
+                        txt_messagebox.Text = text;
+                    if (messagesTabTextBox != null && messagesTabTextBox.Text != text)
+                        messagesTabTextBox.Text = text;
+
+                    messagecount = latestMessageTime;
+                    messageListCount = messages.Count;
                 }
-                catch (Exception ex)
-                {
-                    log.Error(ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
             }
 
             coords1.AltUnit = CurrentState.AltUnit;
@@ -6295,8 +6337,6 @@ namespace MissionPlanner.GCSViews
         private bool _changingVehicleTab = false; // 20july2026_vehicletabs
         private void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            Messagetabtimer.Stop();
-
             if (tabControlactions.SelectedTab == tabStatus)
             {
                 tabControlactions.Visible = false;
@@ -6304,10 +6344,6 @@ namespace MissionPlanner.GCSViews
                 tabStatus_Resize(sender, e);
                 tabStatus.Visible = true;
                 tabControlactions.Visible = true;
-            }
-            else if (tabControlactions.SelectedTab == tabPagemessages)
-            {
-                Messagetabtimer.Start();
             }
             else
             {
@@ -6340,7 +6376,7 @@ namespace MissionPlanner.GCSViews
 
             // Ignore normal tabs
             if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ /*|| clicked == tabMapView  COMMENTED UNDER 02DEC2026_MapinGauge*/
-                ||  clicked== tabCamera /* 05oct2026_CameraTab*/ /* || clicked == tabScripts 29oct2026_joystickScript */) 
+                || clicked==tabPagemessages ||  clicked== tabCamera /* 05oct2026_CameraTab*/ /* || clicked == tabScripts 29oct2026_joystickScript */) 
                 return;
 
             // Placeholder vehicle tab clicked i.e auv1, auv2 (non gauge auv tab) clicked
@@ -6530,154 +6566,213 @@ namespace MissionPlanner.GCSViews
             // 08july2026_task2 end
         }
         // 05june26_task3 //v2
-        private void tabPage1_Resize(object sender, EventArgs e)
+        private void tabPage1_Resize(object sender, EventArgs e) // 03dec2026_tabpage1_ResizeSimplified older fun in below this
         {
             Control tabGauges = sender as Control;
 
-            if (tabGauges == null)
+            if (tabGauges == null || tabGauges.IsDisposed || tabGauges.ClientSize.Width <= 0 ||
+                tabGauges.ClientSize.Height <= 0 || tableLayoutPanel_gaugeData.IsDisposed)
                 return;
 
-            if (hud1.Parent == tabGauges && hud1.Dock != DockStyle.None) // 10june26_task1
+            // These gauges were previously drawn as small overlays on the two
+            // altitude gauges. Give every gauge its own equal sized grid cell.
+            var gauges = new List<Control>
             {
-                hud1.Dock = DockStyle.None; // 10june26_task1
+                G_batp, Gspeed, /*Galt, Galt2,*/ Gheading, G_RPM, G_fuel,
+                G_engineTemp, G_silencerTemp, G_waterflowTemp, G_SATCOM_curr, hud1
+            };
+
+            int width = tabGauges.ClientSize.Width;
+            int height = tabGauges.ClientSize.Height;
+            int tableHeight = Math.Min(150, Math.Max(90, height / 5));
+            tableHeight = Math.Min(tableHeight, height / 2);
+            int gaugeAreaHeight = Math.Max(1, height - tableHeight);
+
+            tableLayoutPanel_gaugeData.Dock = DockStyle.None;
+            tableLayoutPanel_gaugeData.Location = new Point(0, gaugeAreaHeight);
+            tableLayoutPanel_gaugeData.Size = new Size(width, tableHeight);
+            tableLayoutPanel_gaugeData.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+
+            int columns = (int)Math.Ceiling(Math.Sqrt(gauges.Count * (double)width / gaugeAreaHeight));
+            columns = Math.Max(1, Math.Min(gauges.Count, columns));
+            int rows = (int)Math.Ceiling(gauges.Count / (double)columns);
+            int gaugeSize = Math.Max(1, Math.Min(width / columns, gaugeAreaHeight / rows));
+            int gridWidth = columns * gaugeSize;
+            int gridHeight = rows * gaugeSize;
+            int startX = Math.Max(0, (width - gridWidth) / 2);
+            int startY = Math.Max(0, (gaugeAreaHeight - gridHeight) / 2);
+
+            for (int i = 0; i < gauges.Count; i++)
+            {
+                var gauge = gauges[i];
+                if (gauge.Parent != tabGauges)
+                    continue;
+
+                gauge.Dock = DockStyle.None;
+                gauge.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                gauge.Size = new Size(gaugeSize, gaugeSize);
+                gauge.Location = new Point(startX + (i % columns) * gaugeSize,
+                    startY + (i / columns) * gaugeSize);
             }
 
-            // 06july2026_task1_commented List<Control> gauges = new List<Control> { G_batp, Gspeed, Galt, Gheading, G_RPM, G_fuel, hud1, tableLayoutPanel_gaugeData };
-            //big gauges (only):
-            //List<Control> gauges = new List<Control> { G_engineTemp, G_silencerTemp, Galt,Galt2, Gheading, /* 10sep2026_cmt G_waterflow,*/  G_waterflowTemp/*10sep_test G_waterflowTemp*/, hud1, G_SATCOM_curr, tableLayoutPanel_gaugeData }; // 06july2026_task1
-            List<Control> gauges = new List<Control> { Galt, Galt2 };//, Gheading, hud1, /*  tableLayoutPanel_gaugeData  commented under // 07oct2026_tablegaugeFixedSize */ }; // 06july2026_task1
-
-            // 07oct2026_tablegaugeFixedSize start
-
-            // Reserve bottom area for gauge data table          
-            int gaugeDataHeight = tableLayoutPanel_gaugeData.Height;
-            //int availableHeight = tabGauges.ClientSize.Height - gaugeDataHeight;21oct2026_test_c
-            int availableHeight =
-                tabGauges.ClientSize.Height - tableLayoutPanel_gaugeData.Height; //21oct2026_test
-            int availableWidth = tabGauges.ClientSize.Width;
-
-            // Table occupies full width at bottom
-            tableLayoutPanel_gaugeData.Location = new Point(0, availableHeight);
-            tableLayoutPanel_gaugeData.Width = availableWidth;
-
-            //21oct2026_test_c start
-            // Reserve right-side area for Gheading + hud1   
-            // Keep the designer-defined width of the right section
-            //int hud1Width = hud1.Width; 
-            //int leftWidth = availableWidth - hud1Width; //21oct2026_test_c
-
-            //// Right side Gheading ra babu  
-            //int rightGaugeHeight = availableHeight / 2;
-            //Gheading.Location = new Point(leftWidth, 0);
-            //Gheading.Size = new Size(hud1Width, rightGaugeHeight);
-
-            //// Right sideHUD        
-            //hud1.Location = new Point(leftWidth, rightGaugeHeight);
-            //hud1.Size = new Size(hud1Width, availableHeight - rightGaugeHeight);
-            //21oct2026_test_c end
-
-
-            // Right-side column: Gheading and HUD aligned to the extreme right
-
-            // 21oct2026 - Right-side layout and main gauge sizing
-
-            // Fixed width for the right-side column.
-            // Use the designer's original width rather than a width
-            // that may have changed during a previous resize.
-            int rightColumnWidth = 350;
-
-            // Keep the right column within the available tab width.
-            rightColumnWidth = Math.Min(
-                rightColumnWidth,
-                tabGauges.ClientSize.Width / 2);
-
-            int rightX = tabGauges.ClientSize.Width - rightColumnWidth;
-
-            // Split the available height between heading and HUD.
-            int rightGaugeHeight = availableHeight / 2;
-
-            // Gheading: top-right corner
-            Gheading.Location = new Point(rightX, 0);
-            Gheading.Size = new Size(
-                rightColumnWidth,
-                rightGaugeHeight);
-
-            // HUD: directly below Gheading
-            hud1.Location = new Point(rightX, rightGaugeHeight);
-            hud1.Size = new Size(
-                rightColumnWidth,
-                availableHeight - rightGaugeHeight);
-
-            // Available area for Galt and Galt2
-            int leftWidth = rightX;
-            int leftHeight = availableHeight;
-
-            // Calculate gauge size using ONLY the left-side dimensions.
-            int gaugeSize = CalculateBestGaugeSize(
-                leftWidth,
-                leftHeight,
-                gauges.Count);
-
-            int columns = Math.Max(1, leftWidth / gaugeSize);
-
-            // Position Galt and Galt2.
-            ArrangeControls(gauges, columns, gaugeSize, 0, 0);
-
-            hud1.KeepAspectRatio = false; // 08july2026_task2
-
-            // Set circular/oval region on hud1 matching its current size  // 10june26_task1 start
+            hud1.KeepAspectRatio = false;
             using (GraphicsPath path = new GraphicsPath())
             {
-                //path.AddEllipse(0, 0, hud1.Width, hud1.Height); 
-                path.AddEllipse((hud1.Width - hud1.Height) / 2, 0, hud1.Height, hud1.Height);// 07july2026_task1
+                path.AddEllipse(0, 0, hud1.Width, hud1.Height);
                 hud1.Region = new Region(path);
             }
-            // 10june26_task1 end
-
-
-
-            //mini gauges  fix covering the Galt
-            G_batp.Location = Galt.Location;  //alt gauge[0,0]
-            G_batp.Height = Galt.Height / 2;//G_engineTemp.Height / 2;
-            G_batp.Width = Galt.Width / 2;  //G_engineTemp.Width / 2;
-
-            Gspeed.Location = new Point(Galt.Location.X + G_batp.Width, Galt.Location.Y); ////alt gauge[0,1]
-            Gspeed.Height = G_batp.Height;
-            Gspeed.Width = G_batp.Width;
-
-
-            G_RPM.Location = new Point(Galt.Location.X, Galt.Location.Y + G_batp.Height); ////alt gauge[1,0]
-            G_RPM.Height = G_batp.Height;
-            G_RPM.Width = G_batp.Width;
-
-            G_fuel.Location = new Point(Galt.Location.X + G_batp.Width, Galt.Location.Y + G_batp.Height); //alt gauge[1,1]
-            G_fuel.Height = G_batp.Height;
-            G_fuel.Width = G_batp.Width;
-
-            //lbl_ARM.Font = BUT_ARM.Font;
-
-
-
-            //group2 mini gauges  fix covering the Galt2 
-            G_engineTemp.Location = Galt2.Location;  //alt gauge[0,0]
-            G_engineTemp.Height = Galt2.Height / 2;
-            G_engineTemp.Width = Galt2.Width / 2;
-
-            G_silencerTemp.Location = new Point(Galt2.Location.X + G_engineTemp.Width, Galt2.Location.Y); ////alt gauge[0,1]
-            G_silencerTemp.Height = G_engineTemp.Height;
-            G_silencerTemp.Width = G_engineTemp.Width;
-
-
-            G_waterflowTemp.Location = new Point(Galt2.Location.X, Galt2.Location.Y + G_engineTemp.Height); ////alt gauge[1,0]
-            G_waterflowTemp.Height = G_engineTemp.Height;
-            G_waterflowTemp.Width = G_engineTemp.Width;
-
-            G_SATCOM_curr.Location = new Point(Galt2.Location.X + G_engineTemp.Width, Galt2.Location.Y + G_engineTemp.Height); //alt gauge[1,1]
-            G_SATCOM_curr.Height = G_engineTemp.Height;
-            G_SATCOM_curr.Width = G_engineTemp.Width;
-            //group2 mini gauges end 
         }
-        // 05june26_task3_v2 end      
+        // 05june26_task3_v2 end
+
+        //// 05june26_task3 //v2    //COMMENTED UNDER 03dec2026_tabpage1_ResizeSimplified
+        //private void tabPage1_Resize(object sender, EventArgs e)
+        //{
+        //    Control tabGauges = sender as Control;
+
+        //    if (tabGauges == null)
+        //        return;
+
+        //    if (hud1.Parent == tabGauges && hud1.Dock != DockStyle.None) // 10june26_task1
+        //    {
+        //        hud1.Dock = DockStyle.None; // 10june26_task1
+        //    }
+
+        //    // 06july2026_task1_commented List<Control> gauges = new List<Control> { G_batp, Gspeed, Galt, Gheading, G_RPM, G_fuel, hud1, tableLayoutPanel_gaugeData };
+        //    //big gauges (only):
+        //    //List<Control> gauges = new List<Control> { G_engineTemp, G_silencerTemp, Galt,Galt2, Gheading, /* 10sep2026_cmt G_waterflow,*/  G_waterflowTemp/*10sep_test G_waterflowTemp*/, hud1, G_SATCOM_curr, tableLayoutPanel_gaugeData }; // 06july2026_task1
+        //    List<Control> gauges = new List<Control> { Galt, Galt2 };//, Gheading, hud1, /*  tableLayoutPanel_gaugeData  commented under // 07oct2026_tablegaugeFixedSize */ }; // 06july2026_task1
+
+        //    // 07oct2026_tablegaugeFixedSize start
+
+        //    // Reserve bottom area for gauge data table          
+        //    int gaugeDataHeight = tableLayoutPanel_gaugeData.Height;
+        //    //int availableHeight = tabGauges.ClientSize.Height - gaugeDataHeight;21oct2026_test_c
+        //    int availableHeight =
+        //        tabGauges.ClientSize.Height - tableLayoutPanel_gaugeData.Height; //21oct2026_test
+        //    int availableWidth = tabGauges.ClientSize.Width;
+
+        //    // Table occupies full width at bottom
+        //    tableLayoutPanel_gaugeData.Location = new Point(0, availableHeight);
+        //    tableLayoutPanel_gaugeData.Width = availableWidth;
+
+        //    //21oct2026_test_c start
+        //    // Reserve right-side area for Gheading + hud1   
+        //    // Keep the designer-defined width of the right section
+        //    //int hud1Width = hud1.Width; 
+        //    //int leftWidth = availableWidth - hud1Width; //21oct2026_test_c
+
+        //    //// Right side Gheading ra babu  
+        //    //int rightGaugeHeight = availableHeight / 2;
+        //    //Gheading.Location = new Point(leftWidth, 0);
+        //    //Gheading.Size = new Size(hud1Width, rightGaugeHeight);
+
+        //    //// Right sideHUD        
+        //    //hud1.Location = new Point(leftWidth, rightGaugeHeight);
+        //    //hud1.Size = new Size(hud1Width, availableHeight - rightGaugeHeight);
+        //    //21oct2026_test_c end
+
+
+        //    // Right-side column: Gheading and HUD aligned to the extreme right
+
+        //    // 21oct2026 - Right-side layout and main gauge sizing
+
+        //    // Fixed width for the right-side column.
+        //    // Use the designer's original width rather than a width
+        //    // that may have changed during a previous resize.
+        //    int rightColumnWidth = 350;
+
+        //    // Keep the right column within the available tab width.
+        //    rightColumnWidth = Math.Min(
+        //        rightColumnWidth,
+        //        tabGauges.ClientSize.Width / 2);
+
+        //    int rightX = tabGauges.ClientSize.Width - rightColumnWidth;
+
+        //    // Split the available height between heading and HUD.
+        //    int rightGaugeHeight = availableHeight / 2;
+
+        //    // Gheading: top-right corner
+        //    Gheading.Location = new Point(rightX, 0);
+        //    Gheading.Size = new Size(
+        //        rightColumnWidth,
+        //        rightGaugeHeight);
+
+        //    // HUD: directly below Gheading
+        //    hud1.Location = new Point(rightX, rightGaugeHeight);
+        //    hud1.Size = new Size(
+        //        rightColumnWidth,
+        //        availableHeight - rightGaugeHeight);
+
+        //    // Available area for Galt and Galt2
+        //    int leftWidth = rightX;
+        //    int leftHeight = availableHeight;
+
+        //    // Calculate gauge size using ONLY the left-side dimensions.
+        //    int gaugeSize = CalculateBestGaugeSize(
+        //        leftWidth,
+        //        leftHeight,
+        //        gauges.Count);
+
+        //    int columns = Math.Max(1, leftWidth / gaugeSize);
+
+        //    // Position Galt and Galt2.
+        //    ArrangeControls(gauges, columns, gaugeSize, 0, 0);
+
+        //    hud1.KeepAspectRatio = false; // 08july2026_task2
+
+        //    // Set circular/oval region on hud1 matching its current size  // 10june26_task1 start
+        //    using (GraphicsPath path = new GraphicsPath())
+        //    {
+        //        //path.AddEllipse(0, 0, hud1.Width, hud1.Height); 
+        //        path.AddEllipse((hud1.Width - hud1.Height) / 2, 0, hud1.Height, hud1.Height);// 07july2026_task1
+        //        hud1.Region = new Region(path);
+        //    }
+        //    // 10june26_task1 end
+
+
+
+        //    //mini gauges  fix covering the Galt
+        //    G_batp.Location = Galt.Location;  //alt gauge[0,0]
+        //    G_batp.Height = Galt.Height / 2;//G_engineTemp.Height / 2;
+        //    G_batp.Width = Galt.Width / 2;  //G_engineTemp.Width / 2;
+
+        //    Gspeed.Location = new Point(Galt.Location.X + G_batp.Width, Galt.Location.Y); ////alt gauge[0,1]
+        //    Gspeed.Height = G_batp.Height;
+        //    Gspeed.Width = G_batp.Width;
+
+
+        //    G_RPM.Location = new Point(Galt.Location.X, Galt.Location.Y + G_batp.Height); ////alt gauge[1,0]
+        //    G_RPM.Height = G_batp.Height;
+        //    G_RPM.Width = G_batp.Width;
+
+        //    G_fuel.Location = new Point(Galt.Location.X + G_batp.Width, Galt.Location.Y + G_batp.Height); //alt gauge[1,1]
+        //    G_fuel.Height = G_batp.Height;
+        //    G_fuel.Width = G_batp.Width;
+
+        //    //lbl_ARM.Font = BUT_ARM.Font;
+
+
+
+        //    //group2 mini gauges  fix covering the Galt2 
+        //    G_engineTemp.Location = Galt2.Location;  //alt gauge[0,0]
+        //    G_engineTemp.Height = Galt2.Height / 2;
+        //    G_engineTemp.Width = Galt2.Width / 2;
+
+        //    G_silencerTemp.Location = new Point(Galt2.Location.X + G_engineTemp.Width, Galt2.Location.Y); ////alt gauge[0,1]
+        //    G_silencerTemp.Height = G_engineTemp.Height;
+        //    G_silencerTemp.Width = G_engineTemp.Width;
+
+
+        //    G_waterflowTemp.Location = new Point(Galt2.Location.X, Galt2.Location.Y + G_engineTemp.Height); ////alt gauge[1,0]
+        //    G_waterflowTemp.Height = G_engineTemp.Height;
+        //    G_waterflowTemp.Width = G_engineTemp.Width;
+
+        //    G_SATCOM_curr.Location = new Point(Galt2.Location.X + G_engineTemp.Width, Galt2.Location.Y + G_engineTemp.Height); //alt gauge[1,1]
+        //    G_SATCOM_curr.Height = G_engineTemp.Height;
+        //    G_SATCOM_curr.Width = G_engineTemp.Width;
+        //    //group2 mini gauges end 
+        //}
+        //// 05june26_task3_v2 end 
 
         private void tabQuick_Resize(object sender, EventArgs e)
         {
@@ -6905,6 +7000,16 @@ namespace MissionPlanner.GCSViews
                 }
                 //if the tab detached wi have to update it
                 if (tabQuickDetached) MainV2.comPort.MAV.cs.UpdateCurrentSettings(bindingSourceQuickTab.UpdateDataSource(MainV2.comPort.MAV.cs));
+
+                // Pop-out gauges are independent windows, so keep their shared
+                // gauge binding source current even while another tab is active.
+                if (g_batp_popout || g_speed_popout || g_alt_popout || g_alt2_popout ||
+                    g_heading_popout || g_rpm_popout || g_fuel_popout || g_enginetemp_popout ||
+                    g_silencertemp_popout || g_waterflowtemp_popout || G_SATCOM_curr_popout)
+                {
+                    MainV2.comPort.MAV.cs.UpdateCurrentSettings(
+                        bindingSourceGaugesTab.UpdateDataSource(MainV2.comPort.MAV.cs));
+                }
 
                 lastscreenupdate = DateTime.UtcNow;
             }
@@ -8186,7 +8291,6 @@ namespace MissionPlanner.GCSViews
                 Name = "picSignalStrength",
                 Size = new Size(36, 36),
                 SizeMode = PictureBoxSizeMode.Zoom,
-                Cursor = Cursors.Hand,
                 TabStop = false,
                 BackColor = Color.Transparent
             };
@@ -8214,7 +8318,7 @@ namespace MissionPlanner.GCSViews
                 Name = "lbl_ArmDisarm_onMAP",
                 Text = "ARM",
                 AutoSize = true,
-                ForeColor = Color.White,
+                ForeColor = Color.Black,
                 BackColor = Color.Gray,
                 Font = new Font("Arial", 10, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
@@ -8226,7 +8330,139 @@ namespace MissionPlanner.GCSViews
             lbl_ArmDisarm_onMAP.BringToFront();
             toolTip1.SetToolTip(lbl_ArmDisarm_onMAP, "Arm / Disarm Status");
 
+            lbl_ArmDisarm_onMAP.Click += (_, __) =>
+            {
+                BUT_ARM_Click(null, null);
+            };
             // 30nov2026_ArmIcon END
+
+            // 04dec2026_RFsts_onMAP START
+            lbl_RFsts_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbl_RFsts_onMAP",
+                Text = "RF:NA ",
+                AutoSize = true,
+                ForeColor = Color.Black,
+                BackColor = Color.Gray,
+                Font = new Font("Arial", 10, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                //Padding = new Padding(6, 4),
+                //Cursor = Cursors.Hand
+            };
+
+            splitContainer1.Panel2.Controls.Add(lbl_RFsts_onMAP);
+            lbl_RFsts_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_RFsts_onMAP, "Channel sts");
+            // 04dec2026_RFsts_onMAP END
+
+            // 04dec2026_SATsts_onMAP START
+            lbl_SATsts_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbl_SATsts_onMAP",
+                Text = "SAT:NA",
+                AutoSize = true,
+                //ForeColor = Color.Black,
+                BackColor = Color.Gray,
+                Font = new Font("Arial", 10, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                //Padding = new Padding(6, 4),
+            };
+
+            splitContainer1.Panel2.Controls.Add(lbl_SATsts_onMAP);
+            lbl_SATsts_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_SATsts_onMAP, "Channel sts");
+            // 04dec2026_SATsts_onMAP END
+
+            // 04dec2026_DistTravelled_onMAP START
+            lbl_DistTravelled_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbl_DistTravelled_onMAP",
+                Text = "Dist. Travelled: ",
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("Arial", 8, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                //Padding = new Padding(6, 4),
+            };
+
+            splitContainer1.Panel2.Controls.Add(lbl_DistTravelled_onMAP);
+            lbl_DistTravelled_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_DistTravelled_onMAP, "Channel sts");
+            // 04dec2026_DistTravelled_onMAP END
+
+
+
+            // 03Dec2026_EngStsIcon START
+            _picEngineSts = new PictureBox
+            {
+                Name = "picEngineSts",
+                Size = new Size(36, 36),
+                SizeMode = PictureBoxSizeMode.Zoom,                
+                TabStop = false,
+                BackColor = Color.Gray
+            };
+            try
+            {
+                var bmp = global::MissionPlanner.Properties.Resources.engine_icon;
+                if (bmp != null)
+                    _picEngineSts.Image = (Bitmap)bmp.Clone();
+            }
+            catch
+            {
+                MessageBox.Show("error in loading image");
+            }
+            splitContainer1.Panel2.Controls.Add(_picEngineSts);
+            _picEngineSts.BringToFront();
+            toolTip1.SetToolTip(_picEngineSts, "Engine Status");
+            // 03Dec2026_EngStsIcon END
+
+            // 04dec2026_LeakStsOnMAP START
+            _picLeakStsOnMAP = new PictureBox
+            {
+                Name = "picLeakStsOnMAP",
+                Size = new Size(36, 36),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                TabStop = false,
+                BackColor = Color.LimeGreen
+            };
+            try
+            {
+                var bmp = global::MissionPlanner.Properties.Resources.noLeakIcon;
+                if (bmp != null)
+                    _picLeakStsOnMAP.Image = (Bitmap)bmp.Clone();
+            }
+            catch
+            { }
+            splitContainer1.Panel2.Controls.Add(_picLeakStsOnMAP);
+            _picLeakStsOnMAP.BringToFront();
+            toolTip1.SetToolTip(_picLeakStsOnMAP, "Leak status");
+            // 04dec2026_LeakStsOnMAP END
+
+            // 04dec2026_showMsgOnMAP START
+            _picShowMsgOnMAP = new PictureBox
+            {
+                Name = "picShowMsgOnMAP",
+                Size = new Size(36, 36),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                TabStop = false,
+                BackColor = Color.White
+            };
+            try
+            {
+                var bmp = global::MissionPlanner.Properties.Resources.messageIcon;
+                if (bmp != null)
+                    _picShowMsgOnMAP.Image = (Bitmap)bmp.Clone();
+            }
+            catch
+            { }
+            _picShowMsgOnMAP.Click += (_, __) =>
+            {
+                BUT_ShowMessages_Click(null, null);
+            };
+            splitContainer1.Panel2.Controls.Add(_picShowMsgOnMAP);
+            _picShowMsgOnMAP.BringToFront();
+            toolTip1.SetToolTip(_picShowMsgOnMAP, "messages");
+            // 04dec2026_showMsgOnMAP END
 
             LayoutMapOverlayToolButtons();
             LayoutCameraMiniToggleButton();
@@ -8296,10 +8532,11 @@ namespace MissionPlanner.GCSViews
         {
             if (_picOfflineMaps == null || _picOfflineMaps.IsDisposed)
                 return;
-            const int marginFromRight = 52;
+            const int marginFromRight = 52; // this is the width of zoom scale which we amde visibility =false in gui
             const int topY = 6;
             const int gap = 4;
-            var x = Math.Max(4, splitContainer1.Panel2.ClientSize.Width - _picOfflineMaps.Width - marginFromRight);
+            var x = Math.Max(4, splitContainer1.Panel2.ClientSize.Width - _picOfflineMaps.Width);//- marginFromRight);
+            x = x - gap;
             _picOfflineMaps.Location = new Point(x, topY);
 
             int top = _picOfflineMaps.Bottom;
@@ -8339,9 +8576,51 @@ namespace MissionPlanner.GCSViews
             }
             // 30nov2026_ArmIcon END
 
+            // 04dec2026_RFsts_onMAP START
+            if (lbl_RFsts_onMAP != null && !lbl_RFsts_onMAP.IsDisposed)
+            {
+                lbl_RFsts_onMAP.Location = new Point(x-15, top + gap);
+                top = lbl_RFsts_onMAP.Bottom;
+            }
+            // 04dec2026_RFsts_onMAP END
+            // 04dec2026_SATsts_onMAP START
+            if (lbl_SATsts_onMAP != null && !lbl_SATsts_onMAP.IsDisposed)
+            {
+                lbl_SATsts_onMAP.Location = new Point(x - 20, top + gap);
+                top = lbl_SATsts_onMAP.Bottom;
+            }
+            // 04dec2026_SATsts_onMAP END            
 
+            // 03Dec2026_EngStsIcon START            
+            if (_picEngineSts != null && !_picEngineSts.IsDisposed)
+            {
+                _picEngineSts.Location = new Point(x, top + gap);
+                top = _picEngineSts.Bottom;
+            }
+            // 03Dec2026_EngStsIcon END
+            // 04dec2026_LeakStsOnMAP START
+            if (_picLeakStsOnMAP != null && !_picLeakStsOnMAP.IsDisposed)
+            {
+                _picLeakStsOnMAP.Location = new Point(x, top + gap);
+                top = _picLeakStsOnMAP.Bottom;
+            }
+            // 04dec2026_LeakStsOnMAP END
+            // 04dec2026_showMsgOnMAP START
+            if (_picShowMsgOnMAP != null && !_picShowMsgOnMAP.IsDisposed)
+            {
+                _picShowMsgOnMAP.Location = new Point(x, top + gap);
+                top = _picShowMsgOnMAP.Bottom;
+            }
+            // 04dec2026_showMsgOnMAP END
+
+            // 04dec2026_DistTravelled_onMAP START
+            if (lbl_DistTravelled_onMAP != null && !lbl_DistTravelled_onMAP.IsDisposed)
+            {
+                lbl_DistTravelled_onMAP.Location = new Point(x - 80, top + gap);
+                top = lbl_DistTravelled_onMAP.Bottom;
+            }
+            // 04dec2026_DistTravelled_onMAP END
         }
-
 
 
         // Resize the mini video or mini map when the container is resized
@@ -8662,11 +8941,6 @@ namespace MissionPlanner.GCSViews
             public Control Gauge { get; set; }
             public Action PopoutAction { get; set; }
             public override string ToString() => Name;
-        }
-
-        private void Galt_DoubleClick(object sender, EventArgs e)
-        {
-            PopoutGauge(g_alt_popout, val => g_alt_popout = val, Galt, "Altitude", new Size(250, 250));
         }
 
         private void tabGauges_DoubleClick(object sender, EventArgs e) // 04june26_task2
@@ -9691,7 +9965,7 @@ namespace MissionPlanner.GCSViews
                             if (name == "MAV_BATP")
                             {
                                 mav_batp_custom_number = n;
-                                //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_batp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
+                                this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_batp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
@@ -9704,7 +9978,7 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_GSPD") //gspeed
                             {
                                 mav_Gspeed_custom_number = n;
-                                //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Gspeed_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
+                                this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Gspeed_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
                                 //this.Gspeed.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_Gspeed_custom_number, true));//bindingSourceGaugesTab
@@ -9715,7 +9989,7 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_RPM")//"MAV_CSR")//Grpm
                             {
                                 mav_Grpm_custom_number = n;
-                                //this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Grpm_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
+                                this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_Grpm_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_Grpm_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_RPM.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_Grpm_custom_number, true));//bindingSourceGaugesTab
@@ -9726,7 +10000,7 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_ET")//engine temp
                             {
                                 mav_G_engineTemp_custom_number = n;
-                                //this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_engineTemp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
+                                this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_engineTemp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_engineTemp_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_engineTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_engineTemp_custom_number, true));//bindingSourceGaugesTab
@@ -9734,15 +10008,15 @@ namespace MissionPlanner.GCSViews
                                 AddClampedGaugeBindings(this.G_engineTemp, "customfield" + mav_G_engineTemp_custom_number,
                                     this.G_engineTemp.MinValue,this.G_engineTemp.MaxValue); // 27nov2026_RestrictGauge2Max
                             }
-                            else if (name == "MAV_WF")//water flow
-                            {
-                                mav_G_waterflow_custom_number = n;
+                            //else if (name == "MAV_WF")//water flow // REMOVED
+                            //{
+                                //mav_G_waterflow_custom_number = n;
+                                //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_waterflow_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 // 10sep2026_cmt start
-                                // this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_waterflow_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflow_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflow_custom_number, true));//bindingSourceGaugesTab
                                 //10sep2026_cmt end
-                            }
+                            //}
                             else if (name == "MAV_FUEL")//fuel
                             {
                                 mav_G_fuel_custom_number = n;
@@ -9780,6 +10054,8 @@ namespace MissionPlanner.GCSViews
 
                                         lbl_LeakSts.ForeColor = (leakValue > 0.5) ? Color.White : Color.White;
                                         lbl_LeakSts.BackColor = (leakValue > 0.5) ? Color.LimeGreen : Color.Red;
+                                        _picLeakStsOnMAP.BackColor= (leakValue > 0.5) ? Color.LimeGreen : Color.Red;// 04dec2026_LeakStsOnMAP
+                                        _picLeakStsOnMAP.Image = global::MissionPlanner.Properties.Resources.noLeakIcon; // 04dec2026_LeakStsOnMAP
                                     }
                                 };
                                 this.lbl_LeakSts.DataBindings.Add(binding);
@@ -9800,9 +10076,10 @@ namespace MissionPlanner.GCSViews
 
                                         lbl_EngineSts.ForeColor = EngSts ? Color.White : Color.Black;
                                         lbl_EngineSts.BackColor = EngSts ? Color.LimeGreen : Color.Gray;
+                                        _picEngineSts.BackColor = EngSts ? Color.Green : Color.OrangeRed;// 03Dec2026_EngStsIcon
                                     }
                                 };
-                                this.lbl_EngineSts.DataBindings.Add(binding2);
+                                this.lbl_EngineSts.DataBindings.Add(binding2);                                
                             }
 
                             else if (name == "MAV_SATC") //G_SATCOM_curr
@@ -10205,7 +10482,7 @@ namespace MissionPlanner.GCSViews
                   // test_addingQuicktab_29sep2026 orginal code -> if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard )
                     
                 if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard && tabControlactions.TabPages[i] != tabQuick /* test_addingQuicktab_29sep2026 */ 
-                    && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
+                    && tabControlactions.TabPages[i]!= tabPagemessages && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
                     //&& tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
                     )
                 {
@@ -10236,6 +10513,11 @@ namespace MissionPlanner.GCSViews
                 tabControlactions.TabPages.Insert(1, tabQuick);
             }
             //test_addingQuicktab_29sep2026 end
+
+            if(!tabControlactions.TabPages.Contains(tabPagemessages))
+            {
+                tabControlactions.TabPages.Insert(2, tabPagemessages);
+            }
 
 
             //first tab (actual gaugetab) to be renamed as vehicle 0            
@@ -10629,9 +10911,12 @@ namespace MissionPlanner.GCSViews
                 return;
             }
 
-            lblRFStatus.Text = rfAlive ? "RF Alive" : "RF Dead";
-
+            lblRFStatus.Text = rfAlive ? "RF Alive" : "RF Dead";            
             lblRFStatus.ForeColor = !rfAlive
+                ? Color.Red
+                : rfActive ? Color.LimeGreen : Color.Gray;
+            lbl_RFsts_onMAP.Text = rfAlive ? "RF:Alive" : "RF:NA  ";// 04dec2026_RFsts_onMAP
+            lbl_RFsts_onMAP.ForeColor = !rfAlive //04dec2026_RFsts_onMAP
                 ? Color.Red
                 : rfActive ? Color.LimeGreen : Color.Gray;
 
@@ -10640,6 +10925,10 @@ namespace MissionPlanner.GCSViews
             lblSATStatus.ForeColor = !satAlive
                 ? Color.Red
                 : satActive ? Color.LimeGreen : Color.Gray;
+            lbl_SATsts_onMAP.Text = rfAlive ? "SAT:Alive" : "SAT:NA  ";// 04dec2026_SATsts_onMAP
+            lbl_SATsts_onMAP.ForeColor = !rfAlive //04dec2026_SATsts_onMAP
+                ? Color.Red
+                : rfActive ? Color.LimeGreen : Color.Gray;
         }
 
 
