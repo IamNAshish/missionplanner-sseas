@@ -49,6 +49,7 @@ using UnauthorizedAccessException = System.UnauthorizedAccessException;
 using Microsoft.Web.WebView2.Core;
 
 using System.Collections.Concurrent;
+using System.ServiceModel.Dispatcher;
 // written by michael oborne
 
 namespace MissionPlanner.GCSViews
@@ -83,6 +84,8 @@ namespace MissionPlanner.GCSViews
         System.Windows.Forms.Label lbl_SATsts_onMAP; // 04dec2026_SATsts_onMAP
 
         System.Windows.Forms.Label lbl_DistTravelled_onMAP; // 04dec2026_DistTravelled_onMAP
+        System.Windows.Forms.Label lbl_EngineRT_onMAP; // 05dec2026_EngineRT_onMAP
+        System.Windows.Forms.Label lab_D2WP_onMAP; // 05dec2026_D2WP_onMAP
         PictureBox _picMode; // 30nov2026_ModeIcon
         PictureBox _picRF;
 
@@ -1417,7 +1420,7 @@ namespace MissionPlanner.GCSViews
                 //tabControlactions.TabPages.Add(tabQuick);// test_addingQuicktab_29sep2026
                 tabControlactions.TabPages.Add(tabCamera);
                 tabControlactions.TabPages.Add(tabPagemessages);
-                //tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
+                tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
                 tabControlactions.SelectedIndex = 0;
             }
 
@@ -6376,7 +6379,7 @@ namespace MissionPlanner.GCSViews
 
             // Ignore normal tabs
             if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ /*|| clicked == tabMapView  COMMENTED UNDER 02DEC2026_MapinGauge*/
-                || clicked==tabPagemessages ||  clicked== tabCamera /* 05oct2026_CameraTab*/ /* || clicked == tabScripts 29oct2026_joystickScript */) 
+                || clicked==tabPagemessages ||  clicked== tabCamera /* 05oct2026_CameraTab*/ || clicked == tabScripts/*  29oct2026_joystickScript */) 
                 return;
 
             // Placeholder vehicle tab clicked i.e auv1, auv2 (non gauge auv tab) clicked
@@ -8390,6 +8393,21 @@ namespace MissionPlanner.GCSViews
             toolTip1.SetToolTip(lbl_DistTravelled_onMAP, "Channel sts");
             // 04dec2026_DistTravelled_onMAP END
 
+            // 05dec2026_EngineRT_onMAP START
+            lbl_EngineRT_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbl_EngineRT_onMAP",
+                Text = "Eng. Runtime: ",
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("Arial", 8, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+            };
+
+            splitContainer1.Panel2.Controls.Add(lbl_EngineRT_onMAP);
+            lbl_EngineRT_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_EngineRT_onMAP, "Channel sts");
+            // 05dec2026_EngineRT_onMAP END
 
 
             // 03Dec2026_EngStsIcon START
@@ -8620,6 +8638,15 @@ namespace MissionPlanner.GCSViews
                 top = lbl_DistTravelled_onMAP.Bottom;
             }
             // 04dec2026_DistTravelled_onMAP END
+
+            // 05dec2026_EngineRT_onMAP START
+            if (lbl_EngineRT_onMAP != null && !lbl_EngineRT_onMAP.IsDisposed)
+            {
+                lbl_EngineRT_onMAP.Location = new Point(x - 80, top + gap);
+                top = lbl_EngineRT_onMAP.Bottom;
+            }
+            // 05dec2026_EngineRT_onMAP END
+
         }
 
 
@@ -10123,17 +10150,18 @@ namespace MissionPlanner.GCSViews
                                         int minutes = (totalSeconds % 3600) / 60;
                                         int seconds = totalSeconds % 60;
 
-                                        if (hours > 0)
-                                            e.Value = $"Eng RT: {hours}h {minutes}m {seconds}s";
-                                        else
-                                            e.Value = $"Eng RT: {minutes}m {seconds}s";
+                                        if (hours > 0)                                        
+                                            e.Value = $"Eng RT: {hours}h {minutes}m {seconds}s";                                                                                     
+                                        else                                        
+                                            e.Value = $"Eng RT: {minutes}m {seconds}s";        
+
                                     }
                                     else
                                     {
                                         e.Value = "Eng RT: --"; 
                                     }
+                                    lbl_EngineRT_onMAP.Text = e.Value.ToString();// 05dec2026_EngineRT_onMAP
                                 };
-
                                 this.lbl_EngineRuntime.DataBindings.Add(binding3);
 
                             }
@@ -10483,7 +10511,7 @@ namespace MissionPlanner.GCSViews
                     
                 if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard && tabControlactions.TabPages[i] != tabQuick /* test_addingQuicktab_29sep2026 */ 
                     && tabControlactions.TabPages[i]!= tabPagemessages && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
-                    //&& tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
+                    && tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
                     )
                 {
                     tabControlactions.TabPages.RemoveAt(i);
@@ -10501,10 +10529,10 @@ namespace MissionPlanner.GCSViews
                 tabControlactions.TabPages.Insert(Math.Min(2, tabControlactions.TabPages.Count), tabCamera);
             }
 
-            //if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
-            //{
-            //    tabControlactions.TabPages.Insert(3, tabScripts);
-            //}
+            if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
+            {
+                tabControlactions.TabPages.Insert(3, tabScripts);
+            }
 
 
             //test_addingQuicktab_29sep2026 start
@@ -10866,13 +10894,13 @@ namespace MissionPlanner.GCSViews
         }
 
         private bool ledButtonIsOn = false;
-        private void btn_LED_Click(object sender, EventArgs e) // 22nov2026_LEDbutton
+        private void btn_LED_Click(object sender, EventArgs e ) // 22nov2026_LEDbutton
         { // this will run simultaniously with hw joystick
             try
             {
                 ledButtonIsOn = !ledButtonIsOn;
 
-                int channel = 8;  // Dedicated LED RC channel
+                int channel = 8;  // Dedicated LED RC channel is 8
                 int pwmOn = 1100;
                 int pwmOff = 1900;
 
@@ -10896,9 +10924,36 @@ namespace MissionPlanner.GCSViews
             }
         }
 
+        private void RCsignalSEnder(int ch, int val) // 05dec2026_RCsgnalSender
+        { // this will run simultaniously with hw joystick
+            try
+            {
+                int channel = ch;                  
+                string code = string.Format("Script.SendRC({0}, {1}, True)",channel,val);
+                RunVirtualButtonPythonCommand(code);
+
+            }
+            catch (Exception ex)
+            {                
+                CustomMessageBox.Show("Failed to send RC command: " + ex.Message);
+            }
+        }
+
         private void quickView1_PaintSurface(object sender, SkiaSharp.Views.Desktop.SKPaintSurfaceEventArgs e)
         {
 
+        }
+
+        bool btnCH7_ON = true;
+        Color btnCH7_color= Color.White;
+        private void btnCH7_Click(object sender, EventArgs e)
+        {
+            if (btnCH7_ON)
+            RCsignalSEnder(8, 1000);
+            else
+            RCsignalSEnder(8, 1280);
+            btnCH7_ON = !btnCH7_ON;
+            MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
         }
 
         public void UpdateFailoverStatus(bool rfAlive, bool rfActive,
