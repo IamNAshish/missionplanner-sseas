@@ -23,6 +23,50 @@ namespace MissionPlanner
     {
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
+        private static float GetVehicleSpeed(MAVState mav) // 07dec2026_GspeedwithVehicleIcon
+        {
+            try
+            {
+                int customFieldIndex = 0;
+                foreach (var field in mav.cs.GetType().GetProperties())
+                {
+                    object fieldValue = field.GetValue(mav.cs, null);
+                    if (fieldValue == null)
+                        continue;
+
+                    if (!fieldValue.IsNumber())
+                    {
+                        if (fieldValue is bool boolValue)
+                            fieldValue = boolValue ? 1 : 0;
+                        else
+                            continue;
+                    }
+
+                    if (!field.Name.Contains("customfield") ||
+                        !CurrentState.custom_field_names.TryGetValue(field.Name, out string fieldName))
+                        continue;
+
+                    // Match assignCustomFields(): bindings use a sequential customfield index
+                    // for each mapped numeric custom field.
+                    if (fieldName == "MAV_GSPD")
+                    {
+                        var speedProperty = mav.cs.GetType().GetProperty("customfield" + customFieldIndex);
+                        var speedValue = speedProperty?.GetValue(mav.cs, null);
+                        if (speedValue != null)
+                            return Convert.ToSingle(speedValue);
+                        break;
+                    }
+
+                    customFieldIndex++;
+                }
+            }
+            catch
+            {
+            }
+
+            return Convert.ToSingle(mav.cs.groundspeed);
+        }
+
         public static GMapMarker getMAVMarker(MAVState MAV, GMapOverlay overlay = null)
         {
             PointLatLng portlocation = MAV.cs.Location;
@@ -104,6 +148,7 @@ namespace MissionPlanner
                         itemb.Nav_bearing = MAV.cs.nav_bearing;
                         itemb.Sysid = MAV.sysid;
                         itemb.FlightMode = MAV.cs.mode.ToString(); // 26oct2026_modeOnMap
+                        itemb.Speed = GetVehicleSpeed(MAV); // 07dec2026_speedOnMap
                         itemb.IsActive = MAV == MainV2.comPort?.MAV;
                         return null;
                     }
@@ -201,6 +246,8 @@ namespace MissionPlanner
                                   MarkerTooltipMode.Never :
                                   MarkerTooltipMode.Always,
                     IpLastOctet = ipLastOctet, // 18aug2026_task1_ip
+                    FlightMode = MAV.cs.mode.ToString(), // 26oct2026_modeOnMap
+                    Speed = GetVehicleSpeed(MAV), // 07dec2026_speedOnMap
                     Tag = MAV
                 };
             }

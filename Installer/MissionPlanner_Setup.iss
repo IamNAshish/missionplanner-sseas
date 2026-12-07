@@ -27,7 +27,7 @@ OutputDir=Output
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern dynamic
-OutputBaseFilename=SaifSeasMP_setup_v1.0_05Dec26_1510_gaugesinmap
+OutputBaseFilename=SaifSeasMP_setup_v1.0_07Dec26_1430_mapTab
 ;MissionPlanner_Setup_v1.0
 
 

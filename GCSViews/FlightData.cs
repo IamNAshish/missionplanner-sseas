@@ -85,7 +85,7 @@ namespace MissionPlanner.GCSViews
 
         System.Windows.Forms.Label lbl_DistTravelled_onMAP; // 04dec2026_DistTravelled_onMAP
         System.Windows.Forms.Label lbl_EngineRT_onMAP; // 05dec2026_EngineRT_onMAP
-        System.Windows.Forms.Label lab_D2WP_onMAP; // 05dec2026_D2WP_onMAP
+        System.Windows.Forms.Label lbl_D2WP_onMAP; // 05dec2026_D2WP_onMAP
         PictureBox _picMode; // 30nov2026_ModeIcon
         PictureBox _picRF;
 
@@ -403,32 +403,12 @@ namespace MissionPlanner.GCSViews
             log.Info("Ctor Start");
             InitializeComponent();
 
-            // 02dec2026_MapinGauge START
-            // Keep the map beside the gauges on the live vehicle page.
-            var gaugeLayout = new SplitContainer
-            {
-                Dock = DockStyle.Fill,
-                Orientation = Orientation.Vertical,
-                Size = tabGauges.ClientSize
-            };
-            if (tabGauges.ClientSize.Width > 100)
-                gaugeLayout.SplitterDistance = tabGauges.ClientSize.Width / 2;
-            var gaugeControls = tabGauges.Controls.Cast<Control>().ToArray();
-            foreach (Control control in gaugeControls)
-            {
-                tabGauges.Controls.Remove(control);
-                gaugeLayout.Panel2.Controls.Add(control);
-            }
-            gaugeLayout.Panel2.Resize += tabPage1_Resize;
-            tabGauges.Controls.Add(gaugeLayout);
-            // 02dec2026_MapinGauge STOP
-
             if (MainH.Panel1.Controls.Contains(tableMap))
             {
                 MainH.Panel1.Controls.Remove(tableMap);
-                tableMap.Dock = DockStyle.Fill;
-                //tabMapView.Controls.Add(tableMap); COMMENTED UNDER 02dec2026_MapinGauge
-                gaugeLayout.Panel1.Controls.Add(tableMap); // 02dec2026_MapinGauge
+                tableMap.Dock = DockStyle.Fill;                
+                tabMapView.Controls.Add(tableMap); //COMMENTED UNDER 02dec2026_MapinGauge
+                //gaugeLayout.Panel1.Controls.Add(tableMap); // 02dec2026_MapinGauge
             }
             MainH.Panel1Collapsed = true;
 
@@ -467,18 +447,25 @@ namespace MissionPlanner.GCSViews
 
 
             // 10june26_task1 start
-            //Move hud1 into the gauge side of the map/gauge split.
+            //Move hud1 from its old tab into the gauge tab.
             if (tabPage_hud1.Controls.Contains(hud1))
             {
                 tabPage_hud1.Controls.Remove(hud1);
             }
-            if (!gaugeLayout.Panel2.Controls.Contains(hud1)) // COMMENTED UNDER 02DEC2026_MapinGauge -> if (!tabGauges.Controls.Contains(hud1)) 
+            if (!tabGauges.Controls.Contains(hud1)) 
             {
-                // tabGauges.Controls.Add(hud1); COMMENTED UNDER 02DEC2026_MapinGauge 
-                gaugeLayout.Panel2.Controls.Add(hud1); // 02dec2026_MapinGauge
+                tabGauges.Controls.Add(hud1);
                 hud1.Dock = DockStyle.None;
             }
 
+            // 02DEC2026_MapinGauge start
+            // if (!gaugeLayout.Panel2.Controls.Contains(hud1)) 
+            //{                
+            //    gaugeLayout.Panel2.Controls.Add(hud1); 
+            //    hud1.Dock = DockStyle.None;
+            //}
+            // 02DEC2026_MapinGauge end
+             
             hud1.displayheading = false;
             hud1.displayspeed = false;
             hud1.displayalt = false;
@@ -610,7 +597,7 @@ namespace MissionPlanner.GCSViews
                     int totalWp = FlightPlanner.instance.NoOfWayPoints; // 15july2026_task1
                     //e.Value = "D2WP :"+ e.Value;
                     e.Value = $"D2WP ({currentWp}/{totalWp}) = {e.Value} m"; // 15july2026_task1
-                    
+                    lbl_D2WP_onMAP.Text=e.Value.ToString(); // 05dec2026_D2WP_onMAP
                 };
             lbl_disttowp.DataBindings.Add(b); //09oct2026_removeD2WP
             // 10july2026_disttowp end
@@ -1418,6 +1405,7 @@ namespace MissionPlanner.GCSViews
                 //tabControlactions.TabPages.Add(tabDashboard); // 04aug2026_DashboardTab
                 tabControlactions.TabPages.Add(tabGauges);
                 //tabControlactions.TabPages.Add(tabQuick);// test_addingQuicktab_29sep2026
+                tabControlactions.TabPages.Add(tabMapView);
                 tabControlactions.TabPages.Add(tabCamera);
                 tabControlactions.TabPages.Add(tabPagemessages);
                 tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
@@ -4281,8 +4269,7 @@ namespace MissionPlanner.GCSViews
             if (!_leftPanelUserCollapsed && !controlsEmpty && !panelVisible)
                 MainH.Panel1Collapsed = false;
 
-            // COMMENTED UNDER 02DEC2026_MapinGauge MainH.Panel1Collapsed = true;  // 04oct2026_MapTab: left panel is always collapsed since tableMap moved to tabMapView
-            MainH.Panel1Collapsed = true;  // 02DEC2026_MapinGauge The map now lives in the gauge split panel. 
+            MainH.Panel1Collapsed = true;  // 04oct2026_MapTab: the map is displayed in tabMapView.
 
 
             UpdateLeftPanelToggleUi();
@@ -6378,7 +6365,7 @@ namespace MissionPlanner.GCSViews
                 return;
 
             // Ignore normal tabs
-            if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ /*|| clicked == tabMapView  COMMENTED UNDER 02DEC2026_MapinGauge*/
+            if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ || clicked == tabMapView
                 || clicked==tabPagemessages ||  clicked== tabCamera /* 05oct2026_CameraTab*/ || clicked == tabScripts/*  29oct2026_joystickScript */) 
                 return;
 
@@ -8409,6 +8396,21 @@ namespace MissionPlanner.GCSViews
             toolTip1.SetToolTip(lbl_EngineRT_onMAP, "Channel sts");
             // 05dec2026_EngineRT_onMAP END
 
+            // 05dec2026_D2WP_onMAP START
+            lbl_D2WP_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbL_D2WP_onMAP",
+                Text = "Eng. Runtime: ",
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("Arial", 8, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+            };
+
+            splitContainer1.Panel2.Controls.Add(lbl_D2WP_onMAP);
+            lbl_D2WP_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_D2WP_onMAP, "Channel sts");
+            // 05dec2026_D2WP_onMAP END
 
             // 03Dec2026_EngStsIcon START
             _picEngineSts = new PictureBox
@@ -8646,6 +8648,14 @@ namespace MissionPlanner.GCSViews
                 top = lbl_EngineRT_onMAP.Bottom;
             }
             // 05dec2026_EngineRT_onMAP END
+
+            // 05dec2026_D2WP_onMAP START
+            if (lbl_D2WP_onMAP != null && !lbl_EngineRT_onMAP.IsDisposed)
+            {
+                lbl_D2WP_onMAP.Location = new Point(x - 80, top + gap);
+                top = lbl_D2WP_onMAP.Bottom;
+            }
+            // 05dec2026_D2WP_onMAP END
 
         }
 
@@ -10510,6 +10520,7 @@ namespace MissionPlanner.GCSViews
                   // test_addingQuicktab_29sep2026 orginal code -> if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard )
                     
                 if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard && tabControlactions.TabPages[i] != tabQuick /* test_addingQuicktab_29sep2026 */ 
+                    && tabControlactions.TabPages[i] != tabMapView
                     && tabControlactions.TabPages[i]!= tabPagemessages && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
                     && tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
                     )
@@ -10523,6 +10534,11 @@ namespace MissionPlanner.GCSViews
             //{
             //    tabControlactions.TabPages.Insert(0, tabDashboard);
             //}
+
+            if (!tabControlactions.TabPages.Contains(tabMapView))
+            {
+                tabControlactions.TabPages.Insert(1, tabMapView);
+            }
 
             if (!tabControlactions.TabPages.Contains(tabCamera)) // 05oct2026_cameraTab
             {

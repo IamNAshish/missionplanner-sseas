@@ -38,6 +38,8 @@ namespace MissionPlanner.Maps
 
         public string FlightMode { get; set; } = ""; // 26oct2026_modeOnMap
 
+        public float Speed { get; set; } // 07dec2026_speedOnMap (m/s)
+
         // 22july2026_colorBoatsFlightData start 
         //dont know why but these props were not public earlier
         public float Heading
@@ -89,6 +91,22 @@ namespace MissionPlanner.Maps
             Size = SizeSt;
         }
 
+        private void DrawNorthUpLabel(IGraphics g, string text, Brush brush, float fontSize, int x, int y) // 07dec2026_vehicleLabelUpright
+        {
+            var transform = g.Transform;
+            try
+            {
+                // Cancel the map bearing for text, then restore the map transform.
+                g.RotateTransform(Overlay.Control.Bearing);
+                using (var font = new Font(FontFamily.GenericMonospace, fontSize, FontStyle.Bold))
+                    g.DrawString(text, font, brush, x, y);
+            }
+            finally
+            {
+                g.Transform = transform;
+            }
+        }
+
         public override void OnRender(IGraphics g)
         {
             if(IsHidden)
@@ -127,14 +145,6 @@ namespace MissionPlanner.Maps
                     (float) Math.Sin((Target - 90) * MathHelper.deg2rad) * length);// 22july2026_colorBoatsFlightData  orginal was -> "target" instead of "Target"
             // anti NaN
 
-            try
-            {
-                g.RotateTransform(Heading); // 22july2026_colorBoatsFlightData orginal was-> "heading" instead of "Heading"
-            }
-            catch
-            {
-            }
-
 #if NET472_OR_GREATER
 
             var img = Resources.boat;
@@ -144,8 +154,9 @@ namespace MissionPlanner.Maps
 
 
             string vehicleLabel = IpLastOctet != null  // 26oct2026_modeOnMap
-                ? $"\n{Sysid}({IpLastOctet})\n{FlightMode}"
-                : $"\n{Sysid}\n{FlightMode}";
+                ? $"\n{Sysid}({IpLastOctet})\n{FlightMode}\nSPD: {Speed:0.0} m/s"
+                : $"\n{Sysid}\n{FlightMode}\nSPD: " + 
+                $"{Speed:0.0} m/s"; // 07dec2026_gspeedwithVehicleIcon
 
             // 22july2026_colorBoatsFlightData start
 
@@ -155,55 +166,65 @@ namespace MissionPlanner.Maps
                     img = Resources.boat1_green;
                     if (IsActive)
                     {                        
-                        g.DrawString(vehicleLabel/*Sysid.ToString()*/, new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Green, -6, -0);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Green, 20, -6, 0); // 07dec2026_vehicleLabelUpright
+                        // commented under 07dec2026_vehicleLabelUpright g.DrawString(vehicleLabel/*Sysid.ToString()*/, new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Green, -6, -0);
+                        //commented for all cases
                     }
 
                     else
-                        g.DrawString(vehicleLabel/*Sysid.ToString()*/, new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Green, -6, 0);
-                    
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Green, 10, -6, 0);
+                       // commented under 07dec2026_vehicleLabelUprightg.DrawString(vehicleLabel/*Sysid.ToString()*/, new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Green, -6, 0);
+                       //commented for all cases
                     break;
                 case 2:
                     img = Resources.boat2_purple;
                     if (IsActive)
-                        g.DrawString(vehicleLabel/*Sysid.ToString()*/, new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Violet, -6, 0);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Violet, 20, -6, 0);
                     else
-                        g.DrawString(vehicleLabel/*Sysid.ToString()*/, new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Violet, -6, -0);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Violet, 10, -6, 0);
 
                     break;
                 case 3:
                     img = Resources.boat;
                     if (IsActive)
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Yellow, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Yellow, 20, -6, -6);
                     else
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Yellow, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Yellow, 10, -6, -6);
                     break;
                 case 4:
                     img = Resources.boat4_blue;
                     if (IsActive)
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Blue, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Blue, 20, -6, -6);
                     else
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Blue, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Blue, 10, -6, -6);
 
                     break;
                 case 5:
                     img = Resources.boat5_orange;
                     if (IsActive)
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Orange, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Orange, 20, -6, -6);
                     else
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Orange, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Orange, 10, -6, -6);
 
                     break;
                 default: //6
                     img = Resources.boat6_red;
                     if (IsActive)
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 20, FontStyle.Bold), Brushes.Red, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Red, 20, -6, -6);
                     else
-                        g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 10, FontStyle.Bold), Brushes.Red, -6, -6);
+                        DrawNorthUpLabel(g, vehicleLabel, Brushes.Red, 10, -6, -6);
                     break;
             }
             // 22july2026_colorBoatsFlightData end
 
 
+            try
+            {
+                g.RotateTransform(Heading); // Rotate the boat icon while keeping its label north-up.
+            }
+            catch
+            {
+            }
 
             var ia = new System.Drawing.Imaging.ImageAttributes();
             if(IsTransparent)
@@ -224,6 +245,13 @@ namespace MissionPlanner.Maps
 
 
 #else
+            try
+            {
+                g.RotateTransform(Heading);
+            }
+            catch
+            {
+            }
             g.DrawImageUnscaled(global::MissionPlanner.Maps.Resources.boat,
                 Size.Width / -2,
                 Size.Height / -2);
