@@ -147,7 +147,7 @@ namespace MissionPlanner
                         itemb.Target = MAV.cs.target_bearing;
                         itemb.Nav_bearing = MAV.cs.nav_bearing;
                         itemb.Sysid = MAV.sysid;
-                        itemb.FlightMode = MAV.cs.mode.ToString(); // 26oct2026_modeOnMap
+                        itemb.FlightMode = MAV.cs.mode.ToString().ToUpper(); // 26oct2026_modeOnMap
                         itemb.Speed = GetVehicleSpeed(MAV); // 07dec2026_speedOnMap
                         itemb.IsActive = MAV == MainV2.comPort?.MAV;
                         return null;
@@ -246,7 +246,7 @@ namespace MissionPlanner
                                   MarkerTooltipMode.Never :
                                   MarkerTooltipMode.Always,
                     IpLastOctet = ipLastOctet, // 18aug2026_task1_ip
-                    FlightMode = MAV.cs.mode.ToString(), // 26oct2026_modeOnMap
+                    FlightMode = MAV.cs.mode.ToString().ToUpper(), // 26oct2026_modeOnMap
                     Speed = GetVehicleSpeed(MAV), // 07dec2026_speedOnMap
                     Tag = MAV
                 };

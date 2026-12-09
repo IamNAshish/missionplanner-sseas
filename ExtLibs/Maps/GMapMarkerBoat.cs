@@ -156,7 +156,7 @@ namespace MissionPlanner.Maps
             string vehicleLabel = IpLastOctet != null  // 26oct2026_modeOnMap
                 ? $"\n{Sysid}({IpLastOctet})\n{FlightMode}\nSPD: {Speed:0.0} m/s"
                 : $"\n{Sysid}\n{FlightMode}\nSPD: " + 
-                $"{Speed:0.0} m/s"; // 07dec2026_gspeedwithVehicleIcon
+                $"{Speed:0.0} kn"; // 07dec2026_gspeedwithVehicleIcon
 
             // 22july2026_colorBoatsFlightData start
 

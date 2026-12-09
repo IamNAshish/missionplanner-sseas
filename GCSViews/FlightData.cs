@@ -87,10 +87,10 @@ namespace MissionPlanner.GCSViews
         System.Windows.Forms.Label lbl_EngineRT_onMAP; // 05dec2026_EngineRT_onMAP
         System.Windows.Forms.Label lbl_D2WP_onMAP; // 05dec2026_D2WP_onMAP
         PictureBox _picMode; // 30nov2026_ModeIcon
-        PictureBox _picRF;
 
         PictureBox _picEngineSts; // 03Dec2026_EngStsIcon
         PictureBox _picLeakStsOnMAP; // 04dec2026_LeakStsOnMAP
+        PictureBox _picMAV_SENS; // 09dec2026_MAV_SENS
         PictureBox _picShowMsgOnMAP; // 04dec2026_showMsgOnMAP
 
 
@@ -1597,7 +1597,7 @@ namespace MissionPlanner.GCSViews
             // 18aug2026_task1_IP start
             var port = MainV2.Comports.FirstOrDefault(p => p.MAV == MAV);
 
-            string ipLastOctet = "NO IP";
+            string ipLastOctet = "";//"NO IP";
 
             if (port != null)
             {
@@ -6568,7 +6568,7 @@ namespace MissionPlanner.GCSViews
             // altitude gauges. Give every gauge its own equal sized grid cell.
             var gauges = new List<Control>
             {
-                G_batp, Gspeed, /*Galt, Galt2,*/ Gheading, G_RPM, G_fuel,
+                G_batp, G_fuel, Gspeed, G_RPM,/*Galt, Galt2,*/ Gheading,
                 G_engineTemp, G_silencerTemp, G_waterflowTemp, G_SATCOM_curr, hud1
             };
 
@@ -8330,7 +8330,7 @@ namespace MissionPlanner.GCSViews
             lbl_RFsts_onMAP = new System.Windows.Forms.Label
             {
                 Name = "lbl_RFsts_onMAP",
-                Text = "RF:NA ",
+                Text = "RF",
                 AutoSize = true,
                 ForeColor = Color.Black,
                 BackColor = Color.Gray,
@@ -8349,7 +8349,7 @@ namespace MissionPlanner.GCSViews
             lbl_SATsts_onMAP = new System.Windows.Forms.Label
             {
                 Name = "lbl_SATsts_onMAP",
-                Text = "SAT:NA",
+                Text = "SAT",
                 AutoSize = true,
                 //ForeColor = Color.Black,
                 BackColor = Color.Gray,
@@ -8457,6 +8457,29 @@ namespace MissionPlanner.GCSViews
             _picLeakStsOnMAP.BringToFront();
             toolTip1.SetToolTip(_picLeakStsOnMAP, "Leak status");
             // 04dec2026_LeakStsOnMAP END
+
+            // 09dec2026_MAV_SENS START
+            _picMAV_SENS = new PictureBox
+            {
+                Name = "picMAV_SENS",
+                Size = new Size(36, 36),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                TabStop = false,
+                //BackColor = Color.LimeGreen
+            };
+            try
+            {
+                var bmp = global::MissionPlanner.Properties.Resources.temperature_greenn;
+                if (bmp != null)
+                    _picMAV_SENS.Image = (Bitmap)bmp.Clone();
+            }
+            catch
+            { }
+            splitContainer1.Panel2.Controls.Add(_picMAV_SENS);
+            _picMAV_SENS.BringToFront();
+            toolTip1.SetToolTip(_picMAV_SENS, "sensors status");
+            // 09dec2026_MAV_SENS END
+
 
             // 04dec2026_showMsgOnMAP START
             _picShowMsgOnMAP = new PictureBox
@@ -8599,14 +8622,14 @@ namespace MissionPlanner.GCSViews
             // 04dec2026_RFsts_onMAP START
             if (lbl_RFsts_onMAP != null && !lbl_RFsts_onMAP.IsDisposed)
             {
-                lbl_RFsts_onMAP.Location = new Point(x-15, top + gap);
-                top = lbl_RFsts_onMAP.Bottom;
+                lbl_RFsts_onMAP.Location = new Point(x+15, top + gap);
+                //top = lbl_RFsts_onMAP.Bottom;
             }
             // 04dec2026_RFsts_onMAP END
             // 04dec2026_SATsts_onMAP START
             if (lbl_SATsts_onMAP != null && !lbl_SATsts_onMAP.IsDisposed)
             {
-                lbl_SATsts_onMAP.Location = new Point(x - 20, top + gap);
+                lbl_SATsts_onMAP.Location = new Point(lbl_RFsts_onMAP.Location.X - lbl_SATsts_onMAP.Width -2, top + gap);
                 top = lbl_SATsts_onMAP.Bottom;
             }
             // 04dec2026_SATsts_onMAP END            
@@ -8625,6 +8648,14 @@ namespace MissionPlanner.GCSViews
                 top = _picLeakStsOnMAP.Bottom;
             }
             // 04dec2026_LeakStsOnMAP END
+            // 09dec2026_MAV_SENS start
+            if (_picMAV_SENS != null && !_picMAV_SENS.IsDisposed)
+            {
+                _picMAV_SENS.Location = new Point(x, top + gap);
+                top = _picMAV_SENS.Bottom;
+            }
+            // 09dec2026_MAV_SENS end 
+
             // 04dec2026_showMsgOnMAP START
             if (_picShowMsgOnMAP != null && !_picShowMsgOnMAP.IsDisposed)
             {
@@ -9959,6 +9990,7 @@ namespace MissionPlanner.GCSViews
             int mav_G_waterflowTemp_custom_number = 0;
             int mav_G_fuel_custom_number = 0;
             int mav_lbl_LeakSts_custom_number = 0;
+            int mav_lbl_SENS_custom_number = 0; // 09dec2026_MAV_SENS
             int mav_lbl_EngineSts_custom_number = 0;
             int mav_G_SATCOM_curr_number = 0;
             int mav_G_silencerTemp_number = 0;
@@ -10057,6 +10089,21 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_FUEL")//fuel
                             {
                                 mav_G_fuel_custom_number = n;
+                                
+                                // 09dec2026_gfuelCaps start
+                                var fuelBinding = new System.Windows.Forms.Binding("CapText",this.bindingSourceHud,
+                                    "customfield" + mav_G_fuel_custom_number,true,
+                                    System.Windows.Forms.DataSourceUpdateMode.Never);
+
+                                fuelBinding.Format += (s, e) =>
+                                {
+                                    if (e.Value != null && double.TryParse(e.Value.ToString(), out double value))
+                                    {
+                                        e.Value = (value / 10.0).ToString("0.0");
+                                    }
+                                };
+
+                                this.G_fuel.DataBindings.Add(fuelBinding);
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_fuel_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_fuel.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_fuel_custom_number, true));//bindingSourceGaugesTab
@@ -10092,11 +10139,51 @@ namespace MissionPlanner.GCSViews
                                         lbl_LeakSts.ForeColor = (leakValue > 0.5) ? Color.White : Color.White;
                                         lbl_LeakSts.BackColor = (leakValue > 0.5) ? Color.LimeGreen : Color.Red;
                                         _picLeakStsOnMAP.BackColor= (leakValue > 0.5) ? Color.LimeGreen : Color.Red;// 04dec2026_LeakStsOnMAP
-                                        _picLeakStsOnMAP.Image = global::MissionPlanner.Properties.Resources.noLeakIcon; // 04dec2026_LeakStsOnMAP
+                                        _picLeakStsOnMAP.Image = (leakValue > 0.5) ? (global::MissionPlanner.Properties.Resources.noLeakIcon): (global::MissionPlanner.Properties.Resources.LeakIcon); // 04dec2026_LeakStsOnMAP
                                     }
                                 };
                                 this.lbl_LeakSts.DataBindings.Add(binding);
                             }
+                            
+                            else if (name == "MAV_SENS") // 09dec2026_MAV_SENS
+                            {
+                                mav_lbl_SENS_custom_number = n;
+
+                                var binding = new Binding("Text", this.bindingSourceHud, "customfield" + mav_lbl_SENS_custom_number, true);
+
+                                binding.Format += (s, e) =>
+                                {
+                                    if (e.Value != null)
+                                    {
+                                        int sensValue = System.Convert.ToInt16(e.Value);
+                                        switch(sensValue)
+                                        {
+                                            case 1:
+                                                _picMAV_SENS.BackColor = Color.Lime;
+                                                _picMAV_SENS.Image = global::MissionPlanner.Properties.Resources.temperature_greenn;
+                                                break;
+                                            case 2:
+                                                _picMAV_SENS.BackColor = Color.Yellow;
+                                                _picMAV_SENS.Image = global::MissionPlanner.Properties.Resources.temperature_yelloww;
+                                                break;
+                                            case 3:
+                                                _picMAV_SENS.BackColor = Color.OrangeRed;
+                                                _picMAV_SENS.Image = global::MissionPlanner.Properties.Resources.temperature_redd;
+                                                break;
+                                            default:
+                                                break;
+                                        }
+                                        e.Value = (sensValue > 0.5) ? "NO LEAK" : "LEAK DETECTED";
+                                        
+                                        _picLeakStsOnMAP.BackColor = (sensValue > 0.5) ? Color.LimeGreen : Color.Red;// 04dec2026_LeakStsOnMAP
+                                        _picLeakStsOnMAP.Image = (sensValue > 0.5) ? (global::MissionPlanner.Properties.Resources.noLeakIcon) : (global::MissionPlanner.Properties.Resources.LeakIcon); // 04dec2026_LeakStsOnMAP
+                                    }
+                                };
+                                //this.lbl_LeakSts.DataBindings.Add(binding);
+                            }
+                            
+
+
                             else if (name == "MAV_ES") // engine status // 04july2026_task2
                             {
                                 mav_lbl_EngineSts_custom_number = n;
@@ -10972,6 +11059,23 @@ namespace MissionPlanner.GCSViews
             MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
         }
 
+        bool tabPagemessagesVisible = false;
+        private void addRemoveMessagesTabToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!tabControlactions.TabPages.Contains(tabPagemessages))
+            {
+                
+                tabControlactions.Controls.Add(tabPagemessages);
+                tabPagemessagesVisible = true;
+            }
+            else
+            {
+                tabControlactions.Controls.Remove(tabPagemessages);
+                tabPagemessagesVisible = false;
+
+            }
+        }
+
         public void UpdateFailoverStatus(bool rfAlive, bool rfActive,
     bool satAlive, bool satActive) // 12nov2026_mavfailoverSerial
         {
@@ -10986,7 +11090,6 @@ namespace MissionPlanner.GCSViews
             lblRFStatus.ForeColor = !rfAlive
                 ? Color.Red
                 : rfActive ? Color.LimeGreen : Color.Gray;
-            lbl_RFsts_onMAP.Text = rfAlive ? "RF:Alive" : "RF:NA  ";// 04dec2026_RFsts_onMAP
             lbl_RFsts_onMAP.ForeColor = !rfAlive //04dec2026_RFsts_onMAP
                 ? Color.Red
                 : rfActive ? Color.LimeGreen : Color.Gray;
@@ -10996,7 +11099,6 @@ namespace MissionPlanner.GCSViews
             lblSATStatus.ForeColor = !satAlive
                 ? Color.Red
                 : satActive ? Color.LimeGreen : Color.Gray;
-            lbl_SATsts_onMAP.Text = rfAlive ? "SAT:Alive" : "SAT:NA  ";// 04dec2026_SATsts_onMAP
             lbl_SATsts_onMAP.ForeColor = !rfAlive //04dec2026_SATsts_onMAP
                 ? Color.Red
                 : rfActive ? Color.LimeGreen : Color.Gray;

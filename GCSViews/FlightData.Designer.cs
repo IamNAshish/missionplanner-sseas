@@ -292,9 +292,9 @@ namespace MissionPlanner.GCSViews
             this.groundColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.setBatteryCellCountToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.showIconsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.tabMapView = new System.Windows.Forms.TabPage();
             this.tabCamera = new System.Windows.Forms.TabPage();
             this.panel_persistent = new System.Windows.Forms.Panel();
-            this.tabMapView = new System.Windows.Forms.TabPage();
             this.contextMenuStrip_Gspeed = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.setMaxSpeedToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.setCruiseSspeedToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -309,6 +309,7 @@ namespace MissionPlanner.GCSViews
             this.timer_gauge = new System.Windows.Forms.Timer(this.components);
             this.dashboardTimer = new System.Windows.Forms.Timer(this.components);
             this.modifyandSetAlt = new MissionPlanner.Controls.ModifyandSet();
+            this.addRemoveMessagesTabToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)(this.MainH)).BeginInit();
             this.MainH.Panel1.SuspendLayout();
             this.MainH.Panel2.SuspendLayout();
@@ -814,7 +815,8 @@ namespace MissionPlanner.GCSViews
             this.contextMenuStripactionstab.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.customizeToolStripMenuItem,
             this.multiLineToolStripMenuItem,
-            this.addQuicktabToolStripMenuItem});
+            this.addQuicktabToolStripMenuItem,
+            this.addRemoveMessagesTabToolStripMenuItem});
             this.contextMenuStripactionstab.Name = "contextMenuStripactionstab";
             resources.ApplyResources(this.contextMenuStripactionstab, "contextMenuStripactionstab");
             // 
@@ -2095,7 +2097,7 @@ namespace MissionPlanner.GCSViews
             this.G_engineTemp.BaseArcStart = 135;
             this.G_engineTemp.BaseArcSweep = 270;
             this.G_engineTemp.BaseArcWidth = 2;
-            this.G_engineTemp.Cap_Idx = ((byte)(0));
+            this.G_engineTemp.Cap_Idx = ((byte)(1));
             this.G_engineTemp.CapColor = System.Drawing.Color.White;
             this.G_engineTemp.CapColors = new System.Drawing.Color[] {
         System.Drawing.Color.White,
@@ -4473,6 +4475,12 @@ namespace MissionPlanner.GCSViews
             resources.ApplyResources(this.showIconsToolStripMenuItem, "showIconsToolStripMenuItem");
             this.showIconsToolStripMenuItem.Click += new System.EventHandler(this.showIconsToolStripMenuItem_Click);
             // 
+            // tabMapView
+            // 
+            resources.ApplyResources(this.tabMapView, "tabMapView");
+            this.tabMapView.Name = "tabMapView";
+            this.tabMapView.UseVisualStyleBackColor = true;
+            // 
             // tabCamera
             // 
             resources.ApplyResources(this.tabCamera, "tabCamera");
@@ -4483,12 +4491,6 @@ namespace MissionPlanner.GCSViews
             // 
             resources.ApplyResources(this.panel_persistent, "panel_persistent");
             this.panel_persistent.Name = "panel_persistent";
-            // 
-            // tabMapView
-            // 
-            resources.ApplyResources(this.tabMapView, "tabMapView");
-            this.tabMapView.Name = "tabMapView";
-            this.tabMapView.UseVisualStyleBackColor = true;
             // 
             // contextMenuStrip_Gspeed
             // 
@@ -4588,6 +4590,12 @@ namespace MissionPlanner.GCSViews
             0,
             0});
             this.modifyandSetAlt.Click += new System.EventHandler(this.modifyandSetAlt_Click);
+            // 
+            // addRemoveMessagesTabToolStripMenuItem
+            // 
+            this.addRemoveMessagesTabToolStripMenuItem.Name = "addRemoveMessagesTabToolStripMenuItem";
+            resources.ApplyResources(this.addRemoveMessagesTabToolStripMenuItem, "addRemoveMessagesTabToolStripMenuItem");
+            this.addRemoveMessagesTabToolStripMenuItem.Click += new System.EventHandler(this.addRemoveMessagesTabToolStripMenuItem_Click);
             // 
             // FlightData
             // 
@@ -4981,6 +4989,7 @@ private AGaugeApp.AGauge G_engineTemp;// 03june26_task2
         private Label lbl_disttowp;
         private Label lbl_EngineSts;
         private Controls.MyButton btnCH7;
+        private ToolStripMenuItem addRemoveMessagesTabToolStripMenuItem;
         //private Label label_batp_onGauge;
     }
 }
