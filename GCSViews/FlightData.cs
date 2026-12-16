@@ -6576,6 +6576,7 @@ namespace MissionPlanner.GCSViews
             int height = tabGauges.ClientSize.Height;
             int tableHeight = Math.Min(150, Math.Max(90, height / 5));
             tableHeight = Math.Min(tableHeight, height / 2);
+            tableHeight = Settings.Instance.GetInt32("FullScreenHeightOffset");// Settings.Instance["FullScreenHeightOffset"];
             int gaugeAreaHeight = Math.Max(1, height - tableHeight);
 
             tableLayoutPanel_gaugeData.Dock = DockStyle.None;
@@ -6585,7 +6586,9 @@ namespace MissionPlanner.GCSViews
 
             int columns = (int)Math.Ceiling(Math.Sqrt(gauges.Count * (double)width / gaugeAreaHeight));
             columns = Math.Max(1, Math.Min(gauges.Count, columns));
+            columns = 5; // 16dec2026_testGaugeSize
             int rows = (int)Math.Ceiling(gauges.Count / (double)columns);
+            rows = 2; // 16dec2026_testGaugeSize
             int gaugeSize = Math.Max(1, Math.Min(width / columns, gaugeAreaHeight / rows));
             int gridWidth = columns * gaugeSize;
             int gridHeight = rows * gaugeSize;
@@ -8372,6 +8375,7 @@ namespace MissionPlanner.GCSViews
                 ForeColor = Color.White,
                 Font = new Font("Arial", 8, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
+                Parent = gMapControl1
                 //Padding = new Padding(6, 4),
             };
 
@@ -8417,9 +8421,9 @@ namespace MissionPlanner.GCSViews
             {
                 Name = "picEngineSts",
                 Size = new Size(36, 36),
-                SizeMode = PictureBoxSizeMode.Zoom,                
+                SizeMode = PictureBoxSizeMode.Zoom,
                 TabStop = false,
-                BackColor = Color.Gray
+                BackColor = Color.Gray//Color.Transparent // 16DEC2026_TransparentBG
             };
             try
             {
@@ -8431,7 +8435,8 @@ namespace MissionPlanner.GCSViews
             {
                 MessageBox.Show("error in loading image");
             }
-            splitContainer1.Panel2.Controls.Add(_picEngineSts);
+            splitContainer1.Panel2.Controls.Add(_picEngineSts); // COMMENTED UNDER // 16DEC2026_TransparentBG
+            //gMapControl1.Controls.Add(_picEngineSts); // 16DEC2026_TransparentBG
             _picEngineSts.BringToFront();
             toolTip1.SetToolTip(_picEngineSts, "Engine Status");
             // 03Dec2026_EngStsIcon END
@@ -8465,7 +8470,7 @@ namespace MissionPlanner.GCSViews
                 Size = new Size(36, 36),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 TabStop = false,
-                //BackColor = Color.LimeGreen
+                BackColor = Color.Transparent // 16DEC2026_TransparentBG
             };
             try
             {
@@ -8475,7 +8480,8 @@ namespace MissionPlanner.GCSViews
             }
             catch
             { }
-            splitContainer1.Panel2.Controls.Add(_picMAV_SENS);
+            //splitContainer1.Panel2.Controls.Add(_picMAV_SENS);// COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picMAV_SENS); // 16DEC2026_TransparentBG
             _picMAV_SENS.BringToFront();
             toolTip1.SetToolTip(_picMAV_SENS, "sensors status");
             // 09dec2026_MAV_SENS END
@@ -8664,31 +8670,86 @@ namespace MissionPlanner.GCSViews
             }
             // 04dec2026_showMsgOnMAP END
 
+            // COMMENTED UNDER 16DEC2026_MapLabelAllign STRAT
+            //// 04dec2026_DistTravelled_onMAP START
+            //if (lbl_DistTravelled_onMAP != null && !lbl_DistTravelled_onMAP.IsDisposed)
+            //{
+            //    lbl_DistTravelled_onMAP.Location = new Point(x - 80, top + gap);
+            //    top = lbl_DistTravelled_onMAP.Bottom;
+            //}
+            //// 04dec2026_DistTravelled_onMAP END
+
+            //// 05dec2026_EngineRT_onMAP START
+            //if (lbl_EngineRT_onMAP != null && !lbl_EngineRT_onMAP.IsDisposed)
+            //{
+            //    lbl_EngineRT_onMAP.Location = new Point(x - 80, top + gap);
+            //    top = lbl_EngineRT_onMAP.Bottom;
+            //}
+            //// 05dec2026_EngineRT_onMAP END
+
+            //// 05dec2026_D2WP_onMAP START
+            //if (lbl_D2WP_onMAP != null && !lbl_EngineRT_onMAP.IsDisposed)
+            //{
+            //    lbl_D2WP_onMAP.Location = new Point(x - 80, top + gap);
+            //    top = lbl_D2WP_onMAP.Bottom;
+            //}
+            //// 05dec2026_D2WP_onMAP END
+            // COMMENTED UNDER 16DEC2026_MapLabelAllign END
+
+            // 16DEC2026_MapLabelAllign START
+            int rightEdge = splitContainer1.Panel2.ClientSize.Width - gap;
+            int labelX = Math.Max(4, x - 80);
+            int labelWidth = Math.Max(10, rightEdge - labelX);           
+           
+
             // 04dec2026_DistTravelled_onMAP START
             if (lbl_DistTravelled_onMAP != null && !lbl_DistTravelled_onMAP.IsDisposed)
             {
-                lbl_DistTravelled_onMAP.Location = new Point(x - 80, top + gap);
+                SetupOverlayLabel(lbl_DistTravelled_onMAP, labelWidth);
+                lbl_DistTravelled_onMAP.Location = new Point(labelX, top + gap);
                 top = lbl_DistTravelled_onMAP.Bottom;
+                lbl_DistTravelled_onMAP.Parent = gMapControl1; // 16DEC2026_TransparentBG
             }
             // 04dec2026_DistTravelled_onMAP END
 
             // 05dec2026_EngineRT_onMAP START
             if (lbl_EngineRT_onMAP != null && !lbl_EngineRT_onMAP.IsDisposed)
             {
-                lbl_EngineRT_onMAP.Location = new Point(x - 80, top + gap);
+                SetupOverlayLabel(lbl_EngineRT_onMAP, labelWidth);
+                lbl_EngineRT_onMAP.Location = new Point(labelX, top + gap);
                 top = lbl_EngineRT_onMAP.Bottom;
+                lbl_EngineRT_onMAP.Parent = gMapControl1; // 16DEC2026_TransparentBG
             }
             // 05dec2026_EngineRT_onMAP END
 
             // 05dec2026_D2WP_onMAP START
-            if (lbl_D2WP_onMAP != null && !lbl_EngineRT_onMAP.IsDisposed)
+            if (lbl_D2WP_onMAP != null && !lbl_D2WP_onMAP.IsDisposed)
             {
-                lbl_D2WP_onMAP.Location = new Point(x - 80, top + gap);
+                SetupOverlayLabel(lbl_D2WP_onMAP, labelWidth);
+                lbl_D2WP_onMAP.Location = new Point(labelX, top + gap);
                 top = lbl_D2WP_onMAP.Bottom;
+                lbl_D2WP_onMAP.Parent = gMapControl1; // 16DEC2026_TransparentBG
             }
             // 05dec2026_D2WP_onMAP END
+            // 16DEC2026_MapLabelAllign END
 
         }
+
+
+
+        void SetupOverlayLabel(System.Windows.Forms.Label lbl, int labelWidth) // 16DEC2026_MapLabelAllign
+        { // helper to keep slim height, extend width to right edge, and keep transparency.. adhi avadu le
+            if (lbl == null || lbl.IsDisposed) return;
+
+            lbl.AutoSize = false;
+            lbl.Height = lbl.PreferredHeight; // Keeps slim text height instead of 23px button height
+            lbl.Width = labelWidth;
+            lbl.BackColor = Color.Transparent;
+            lbl.TextAlign = ContentAlignment.MiddleLeft; // Or MiddleRight if you want text flush right
+        }
+
+
+
 
 
         // Resize the mini video or mini map when the container is resized
@@ -10114,6 +10175,7 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_WT")//water flow temp
                             {
                                 mav_G_waterflowTemp_custom_number = n;
+                                this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_waterflowTemp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_waterflowTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflowTemp_custom_number, true));//bindingSourceGaugesTab
@@ -10201,6 +10263,10 @@ namespace MissionPlanner.GCSViews
                                         lbl_EngineSts.ForeColor = EngSts ? Color.White : Color.Black;
                                         lbl_EngineSts.BackColor = EngSts ? Color.LimeGreen : Color.Gray;
                                         _picEngineSts.BackColor = EngSts ? Color.Green : Color.OrangeRed;// 03Dec2026_EngStsIcon
+                                        //if (System.Convert.ToInt16(e.Value)==2)
+                                        //{
+                                        //    _picEngineSts.BackColor = Color.Orange;
+                                        //}
                                     }
                                 };
                                 this.lbl_EngineSts.DataBindings.Add(binding2);                                
@@ -10209,7 +10275,7 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_SATC") //G_SATCOM_curr
                             {
                                 mav_G_SATCOM_curr_number = n;
-                                //this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_SATCOM_curr_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
+                                this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_SATCOM_curr_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_SATCOM_curr_number, true));//bindingSourceGaugesTab
                                 //this.G_SATCOM_curr.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_SATCOM_curr_number, true));//bindingSourceGaugesTab
@@ -10221,7 +10287,7 @@ namespace MissionPlanner.GCSViews
                             else if (name == "MAV_ST") //G_silencer_temp
                             {
                                 mav_G_silencerTemp_number = n;
-                                //this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_silencerTemp_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
+                                this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_silencerTemp_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_silencerTemp_number, true));//bindingSourceGaugesTab
                                 //this.G_silencerTemp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_silencerTemp_number, true));//bindingSourceGaugesTab
@@ -10659,8 +10725,8 @@ namespace MissionPlanner.GCSViews
             // 18aug2026_task1_IP start
             var firstPort = MainV2.Comports.FirstOrDefault(
             p => p.MAV.sysid == vehicles[0].sysid);
-            string firstIpLastOctet = firstPort != null? "("+GetVehicleIpLastOctet(firstPort)+")": null;
-            tabGauges.Text = $"CRAFT{vehicles[0].sysid} {firstIpLastOctet}";
+            string firstIpLastOctet = firstPort.IsNumber()? "("+GetVehicleIpLastOctet(firstPort)+")": null;
+            tabGauges.Text = $"CRAFT{vehicles[0].sysid}{firstIpLastOctet}";
             // 18aug2026_task1_IP end
 
             tabGauges.Tag = vehicles[0];
@@ -11056,7 +11122,7 @@ namespace MissionPlanner.GCSViews
             else
             RCsignalSEnder(8, 1280);
             btnCH7_ON = !btnCH7_ON;
-            MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
+            //MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
         }
 
         bool tabPagemessagesVisible = false;

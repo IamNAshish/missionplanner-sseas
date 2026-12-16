@@ -67,6 +67,7 @@ namespace MissionPlanner.GCSViews
             this.customizeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.multiLineToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addQuicktabToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.addRemoveMessagesTabToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tabControlactions = new System.Windows.Forms.TabControl();
             this.tabQuick = new System.Windows.Forms.TabPage();
             this.tableLayoutPanelQuick = new System.Windows.Forms.TableLayoutPanel();
@@ -309,7 +310,6 @@ namespace MissionPlanner.GCSViews
             this.timer_gauge = new System.Windows.Forms.Timer(this.components);
             this.dashboardTimer = new System.Windows.Forms.Timer(this.components);
             this.modifyandSetAlt = new MissionPlanner.Controls.ModifyandSet();
-            this.addRemoveMessagesTabToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)(this.MainH)).BeginInit();
             this.MainH.Panel1.SuspendLayout();
             this.MainH.Panel2.SuspendLayout();
@@ -838,6 +838,12 @@ namespace MissionPlanner.GCSViews
             resources.ApplyResources(this.addQuicktabToolStripMenuItem, "addQuicktabToolStripMenuItem");
             this.addQuicktabToolStripMenuItem.Click += new System.EventHandler(this.addQuicktabToolStripMenuItem_Click);
             // 
+            // addRemoveMessagesTabToolStripMenuItem
+            // 
+            this.addRemoveMessagesTabToolStripMenuItem.Name = "addRemoveMessagesTabToolStripMenuItem";
+            resources.ApplyResources(this.addRemoveMessagesTabToolStripMenuItem, "addRemoveMessagesTabToolStripMenuItem");
+            this.addRemoveMessagesTabToolStripMenuItem.Click += new System.EventHandler(this.addRemoveMessagesTabToolStripMenuItem_Click);
+            // 
             // tabControlactions
             // 
             this.tabControlactions.ContextMenuStrip = this.contextMenuStripactionstab;
@@ -1267,6 +1273,7 @@ namespace MissionPlanner.GCSViews
             this.Galt2.ScaleNumbersRotation = 0;
             this.Galt2.ScaleNumbersStartScaleLine = 1;
             this.Galt2.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.Galt2, resources.GetString("Galt2.ToolTip"));
             this.Galt2.Value = 0F;
             this.Galt2.Value0 = 0F;
             this.Galt2.Value1 = 0F;
@@ -1310,11 +1317,11 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Point(10, 10)};
             this.G_SATCOM_curr.CapsText = new string[] {
         "Current",
-        "",
+        "0",
         "(A)",
         "",
         ""};
-            this.G_SATCOM_curr.CapText = "";
+            this.G_SATCOM_curr.CapText = "0";
             this.G_SATCOM_curr.Center = new System.Drawing.Point(75, 75);
             this.G_SATCOM_curr.MaxValue = 15F;
             this.G_SATCOM_curr.MinValue = 0F;
@@ -1419,21 +1426,20 @@ namespace MissionPlanner.GCSViews
             this.G_SATCOM_curr.ScaleNumbersRotation = 0;
             this.G_SATCOM_curr.ScaleNumbersStartScaleLine = 1;
             this.G_SATCOM_curr.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_SATCOM_curr, resources.GetString("G_SATCOM_curr.ToolTip"));
             this.G_SATCOM_curr.Value = 0F;
             this.G_SATCOM_curr.Value0 = 0F;
             this.G_SATCOM_curr.Value1 = 0F;
             this.G_SATCOM_curr.Value2 = 0F;
             this.G_SATCOM_curr.Value3 = 0F;
             this.G_SATCOM_curr.DoubleClick += new System.EventHandler(this.G_SATCOM_curr_DoubleClick);
-            this.G_SATCOM_curr.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown_G2);
-            this.G_SATCOM_curr.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp_G2);
             // 
             // tableLayoutPanel_gaugeData
             // 
             resources.ApplyResources(this.tableLayoutPanel_gaugeData, "tableLayoutPanel_gaugeData");
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.btnCH7, 1, 3);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btnCH7, 4, 2);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_disttowp, 4, 3);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.btn_LED, 4, 2);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btn_LED, 1, 3);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lblSATStatus, 4, 1);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lblRFStatus, 4, 0);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lblGPS2, 2, 3);
@@ -1665,16 +1671,16 @@ namespace MissionPlanner.GCSViews
             this.G_fuel.CapsPosition = new System.Drawing.Point[] {
         new System.Drawing.Point(67, 90),
         new System.Drawing.Point(73, 45),
-        new System.Drawing.Point(10, 10),
+        new System.Drawing.Point(69, 100),
         new System.Drawing.Point(45, 100),
         new System.Drawing.Point(100, 100)};
             this.G_fuel.CapsText = new string[] {
         "Fuel",
-        "",
-        "",
+        "0",
+        "(lts)",
         "E",
         "F"};
-            this.G_fuel.CapText = "";
+            this.G_fuel.CapText = "0";
             this.G_fuel.Center = new System.Drawing.Point(75, 75);
             this.G_fuel.MaxValue = 100F;
             this.G_fuel.MinValue = 0F;
@@ -1785,8 +1791,6 @@ namespace MissionPlanner.GCSViews
             this.G_fuel.Value1 = 0F;
             this.G_fuel.Value2 = 0F;
             this.G_fuel.Value3 = 0F;
-            this.G_fuel.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown);
-            this.G_fuel.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp);
             // 
             // G_waterflowTemp
             // 
@@ -1821,11 +1825,11 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Point(10, 10)};
             this.G_waterflowTemp.CapsText = new string[] {
         "WF Temp",
-        "",
+        "0",
         "(°C)",
         "",
         ""};
-            this.G_waterflowTemp.CapText = "";
+            this.G_waterflowTemp.CapText = "0";
             this.G_waterflowTemp.Center = new System.Drawing.Point(75, 75);
             this.G_waterflowTemp.MaxValue = 100F;
             this.G_waterflowTemp.MinValue = 0F;
@@ -1930,13 +1934,12 @@ namespace MissionPlanner.GCSViews
             this.G_waterflowTemp.ScaleNumbersRotation = 0;
             this.G_waterflowTemp.ScaleNumbersStartScaleLine = 1;
             this.G_waterflowTemp.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_waterflowTemp, resources.GetString("G_waterflowTemp.ToolTip"));
             this.G_waterflowTemp.Value = 0F;
             this.G_waterflowTemp.Value0 = 0F;
             this.G_waterflowTemp.Value1 = 0F;
             this.G_waterflowTemp.Value2 = 0F;
             this.G_waterflowTemp.Value3 = 0F;
-            this.G_waterflowTemp.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown_G2);
-            this.G_waterflowTemp.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp_G2);
             // 
             // G_silencerTemp
             // 
@@ -1971,11 +1974,11 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Point(10, 10)};
             this.G_silencerTemp.CapsText = new string[] {
         "Sil Temp",
-        "",
+        "0",
         "(°C)",
         "",
         ""};
-            this.G_silencerTemp.CapText = "";
+            this.G_silencerTemp.CapText = "0";
             this.G_silencerTemp.Center = new System.Drawing.Point(75, 75);
             this.G_silencerTemp.MaxValue = 150F;
             this.G_silencerTemp.MinValue = 0F;
@@ -2080,13 +2083,12 @@ namespace MissionPlanner.GCSViews
             this.G_silencerTemp.ScaleNumbersRotation = 0;
             this.G_silencerTemp.ScaleNumbersStartScaleLine = 1;
             this.G_silencerTemp.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_silencerTemp, resources.GetString("G_silencerTemp.ToolTip"));
             this.G_silencerTemp.Value = 0F;
             this.G_silencerTemp.Value0 = 0F;
             this.G_silencerTemp.Value1 = 0F;
             this.G_silencerTemp.Value2 = 0F;
             this.G_silencerTemp.Value3 = 0F;
-            this.G_silencerTemp.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown_G2);
-            this.G_silencerTemp.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp_G2);
             // 
             // G_engineTemp
             // 
@@ -2098,18 +2100,18 @@ namespace MissionPlanner.GCSViews
             this.G_engineTemp.BaseArcSweep = 270;
             this.G_engineTemp.BaseArcWidth = 2;
             this.G_engineTemp.Cap_Idx = ((byte)(1));
-            this.G_engineTemp.CapColor = System.Drawing.Color.White;
+            this.G_engineTemp.CapColor = System.Drawing.Color.Lime;
             this.G_engineTemp.CapColors = new System.Drawing.Color[] {
         System.Drawing.Color.White,
-        System.Drawing.Color.Gray,
+        System.Drawing.Color.Lime,
         System.Drawing.Color.Gray,
         System.Drawing.Color.White,
         System.Drawing.Color.White};
-            this.G_engineTemp.CapFont = new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold);
-            this.G_engineTemp.CapPosition = new System.Drawing.Point(58, 85);
+            this.G_engineTemp.CapFont = new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold);
+            this.G_engineTemp.CapPosition = new System.Drawing.Point(68, 45);
             this.G_engineTemp.CapsFonts = new System.Drawing.Font[] {
         new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
+        new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
@@ -2121,11 +2123,11 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Point(30, 10)};
             this.G_engineTemp.CapsText = new string[] {
         "EngTemp",
-        "",
+        "0",
         "(°C)",
         "",
         ""};
-            this.G_engineTemp.CapText = "EngTemp";
+            this.G_engineTemp.CapText = "0";
             this.G_engineTemp.Center = new System.Drawing.Point(75, 75);
             this.G_engineTemp.MaxValue = 120F;
             this.G_engineTemp.MinValue = 0F;
@@ -2230,13 +2232,12 @@ namespace MissionPlanner.GCSViews
             this.G_engineTemp.ScaleNumbersRotation = 0;
             this.G_engineTemp.ScaleNumbersStartScaleLine = 1;
             this.G_engineTemp.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_engineTemp, resources.GetString("G_engineTemp.ToolTip"));
             this.G_engineTemp.Value = 0F;
             this.G_engineTemp.Value0 = 0F;
             this.G_engineTemp.Value1 = 0F;
             this.G_engineTemp.Value2 = 0F;
             this.G_engineTemp.Value3 = 0F;
-            this.G_engineTemp.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown_G2);
-            this.G_engineTemp.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp_G2);
             // 
             // G_RPM
             // 
@@ -2271,7 +2272,7 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Point(10, 10)};
             this.G_RPM.CapsText = new string[] {
         "RPM",
-        "",
+        "0",
         "x1000",
         "",
         ""};
@@ -2387,8 +2388,6 @@ namespace MissionPlanner.GCSViews
             this.G_RPM.Value2 = 0F;
             this.G_RPM.Value3 = 0F;
             this.G_RPM.DoubleClick += new System.EventHandler(this.G_RPM_DoubleClick);
-            this.G_RPM.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown);
-            this.G_RPM.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp);
             // 
             // Gheading
             // 
@@ -2550,6 +2549,7 @@ namespace MissionPlanner.GCSViews
             this.Galt.ScaleNumbersRotation = 0;
             this.Galt.ScaleNumbersStartScaleLine = 1;
             this.Galt.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.Galt, resources.GetString("Galt.ToolTip"));
             this.Galt.Value = 0F;
             this.Galt.Value0 = 0F;
             this.Galt.Value1 = 0F;
@@ -2589,11 +2589,11 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Point(10, 10)};
             this.Gspeed.CapsText = new string[] {
         "Speed",
-        "",
+        "0",
         "(kts)",
         "",
         ""};
-            this.Gspeed.CapText = "";
+            this.Gspeed.CapText = "0";
             this.Gspeed.Center = new System.Drawing.Point(75, 75);
             this.Gspeed.MaxValue = 25F;
             this.Gspeed.MinValue = 0F;
@@ -2705,7 +2705,6 @@ namespace MissionPlanner.GCSViews
             this.Gspeed.Value2 = 0F;
             this.Gspeed.Value3 = 0F;
             this.Gspeed.DoubleClick += new System.EventHandler(this.Gspeed_DoubleClick);
-            this.Gspeed.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown);
             // 
             // G_batp
             // 
@@ -2855,8 +2854,6 @@ namespace MissionPlanner.GCSViews
             this.G_batp.Value1 = 0F;
             this.G_batp.Value2 = 0F;
             this.G_batp.Value3 = 0F;
-            this.G_batp.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseDown);
-            this.G_batp.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Gauge_MouseUp);
             // 
             // tabActions
             // 
@@ -4590,12 +4587,6 @@ namespace MissionPlanner.GCSViews
             0,
             0});
             this.modifyandSetAlt.Click += new System.EventHandler(this.modifyandSetAlt_Click);
-            // 
-            // addRemoveMessagesTabToolStripMenuItem
-            // 
-            this.addRemoveMessagesTabToolStripMenuItem.Name = "addRemoveMessagesTabToolStripMenuItem";
-            resources.ApplyResources(this.addRemoveMessagesTabToolStripMenuItem, "addRemoveMessagesTabToolStripMenuItem");
-            this.addRemoveMessagesTabToolStripMenuItem.Click += new System.EventHandler(this.addRemoveMessagesTabToolStripMenuItem_Click);
             // 
             // FlightData
             // 

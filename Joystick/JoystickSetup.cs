@@ -31,15 +31,7 @@ namespace MissionPlanner.Joystick
         {
             try
             {
-                var joysticklist = JoystickBase.getDevices();
-
-                foreach (var device in joysticklist)
-                {
-                    CMB_joysticks.Items.Add(device);
-                }
-                CMB_joysticks.Items.Add("Virtual Joystick");  // 04nov2026_separatingVjoystick 
-
-                // 04july2026_test1_problemSolution1 commented this line BUT_enable_Click(null, null); //default enable // 11june26_task1
+                RefreshJoystickList();
                 //commented under 14oct2026_virtualJoystick_GUI JoystickSetup_FormClosed(null, null);// 11june26_task2
 
             }
@@ -155,6 +147,34 @@ namespace MissionPlanner.Joystick
             }
 
             startup = false;
+
+            // Enable the saved joystick when the setup control is first loaded.
+            // list can be empty if as saw in gcs
+            // refresh it once more before trying to enable.
+            if (CMB_joysticks.Items.Count == 0)
+                RefreshJoystickList();
+
+            if (CMB_joysticks.Items.Count > 0 &&
+                (MainV2.joystick == null || !MainV2.joystick.enabled) &&
+                !MainV2.VirtualJoystickMode)
+                BUT_enable_Click(null, EventArgs.Empty);
+        }
+
+        private void RefreshJoystickList() 
+        {
+            var selectedJoystick = CMB_joysticks.Text;
+            CMB_joysticks.Items.Clear();
+
+            var joysticklist = JoystickBase.getDevices();
+            foreach (var device in joysticklist)
+                CMB_joysticks.Items.Add(device);
+
+            CMB_joysticks.Items.Add("Virtual Joystick");  // 04nov2026_separatingVjoystick 
+
+            if (!string.IsNullOrEmpty(selectedJoystick) && CMB_joysticks.Items.Contains(selectedJoystick))
+                CMB_joysticks.Text = selectedJoystick;
+            else if (CMB_joysticks.Items.Count > 0)
+                CMB_joysticks.SelectedIndex = 0;
         }
 
         int[] getButtonNumbers()
@@ -402,19 +422,7 @@ namespace MissionPlanner.Joystick
 
         private void CMB_joysticks_Click(object sender, EventArgs e)
         {
-            CMB_joysticks.Items.Clear();
-
-            var joysticklist = JoystickBase.getDevices();
-
-            foreach (var device in joysticklist)
-            {
-                CMB_joysticks.Items.Add(device);            
-            }
-            CMB_joysticks.Items.Add("Virtual Joystick"); // 04nov2026_separatingVjoystick
-
-
-            if (CMB_joysticks.Items.Count > 0 && CMB_joysticks.SelectedIndex == -1)
-                CMB_joysticks.SelectedIndex = 0;
+            RefreshJoystickList();
         }
 
         private void cmbbutton_SelectedIndexChanged(object sender, EventArgs e)
