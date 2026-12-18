@@ -27,7 +27,7 @@ OutputDir=Output
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern dynamic
-OutputBaseFilename=SaifSeasMP_setup_v1.0_16Dec26_1900_FullScreenHeightOffset
+OutputBaseFilename=SaifSeasMP_setup_v1.0_18Dec26_1740_135offset_SkipPortInput2
 ;MissionPlanner_Setup_v1.0
 
 

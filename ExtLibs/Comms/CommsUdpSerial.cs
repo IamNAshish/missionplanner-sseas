@@ -123,12 +123,13 @@ namespace MissionPlanner.Comms
 
             if (!SkipPortInput)
             {
+                SkipPortInput = !SkipPortInput;
                 dest = OnSettings("UDP_port" + ConfigRef, dest);
 
                 if (inputboxreturn.Cancel == OnInputBoxShow("Listern Port",
                         "Enter Local port (ensure remote end is already sending)", ref dest))
                     return;
-            }
+            }            
 
             Port = dest;
             // 21nov2026_viaFilePlusConnectUDP END

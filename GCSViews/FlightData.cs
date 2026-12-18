@@ -636,17 +636,17 @@ namespace MissionPlanner.GCSViews
                         if (signalValue >= 80)
                             { 
                                 e.Value = "Signal: GOOD";
-                                _picSignalStrength.BackColor = Color.LimeGreen; // 30nov2026_signalIcon
+                                //_picSignalStrength.BackColor = Color.LimeGreen; // 30nov2026_signalIcon // COMMENTED UNDER 16DEC2026_TransparentBG
                         }
                         else if (signalValue < 80 && signalValue > 1)
                             { 
                                 e.Value = "Signal: FAIR";
-                                _picSignalStrength.BackColor = Color.YellowGreen;// 30nov2026_signalIcon
+                            //_picSignalStrength.BackColor = Color.YellowGreen;// 30nov2026_signalIcon COMMENTED UNDER // 16DEC2026_TransparentBG
                         }
                         else if (signalValue <= 1)
                             { 
                                 e.Value = "Signal: BAD";
-                                _picSignalStrength.BackColor = Color.Gray;// 30nov2026_signalIcon
+                                //_picSignalStrength.BackColor = Color.Gray;// 30nov2026_signalIcon // COMMENTED UNDER // 16DEC2026_TransparentBG
                         }                      
 
                     };
@@ -8100,11 +8100,14 @@ namespace MissionPlanner.GCSViews
             };
             try
             {
-                using (var ic = global::MissionPlanner.Properties.Resources.offline_map_ico)
-                {
-                    if (ic != null)
-                        _picOfflineMaps.Image = ic.ToBitmap();
-                }
+                //using (var ic = global::MissionPlanner.Properties.Resources.offline_map_ico)
+                //{
+                //    if (ic != null)
+                //        _picOfflineMaps.Image = ic.ToBitmap();
+                //}
+                var bmp = global::MissionPlanner.Properties.Resources.offline_map_ico;
+                if (bmp != null)
+                    _picOfflineMaps.Image = (Bitmap)bmp.Clone();
             }
             catch
             {
@@ -8123,7 +8126,9 @@ namespace MissionPlanner.GCSViews
                 }
             };
 
-            splitContainer1.Panel2.Controls.Add(_picOfflineMaps);
+            //splitContainer1.Panel2.Controls.Add(_picOfflineMaps);// COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picOfflineMaps); // 16DEC2026_TransparentBG
+
             _picOfflineMaps.BringToFront();
             toolTip1.SetToolTip(_picOfflineMaps, "Offline maps download (hold ALT and drag to select an area)");
 
@@ -8159,7 +8164,8 @@ namespace MissionPlanner.GCSViews
                 }
             };
 
-            splitContainer1.Panel2.Controls.Add(_picLogExport);
+            //splitContainer1.Panel2.Controls.Add(_picLogExport);// COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picLogExport); // 16DEC2026_TransparentBG
             _picLogExport.BringToFront();
             toolTip1.SetToolTip(_picLogExport, "Log files :browse, review, and export telemetry logs");
 
@@ -8225,7 +8231,8 @@ namespace MissionPlanner.GCSViews
                 OpenJoystickSetup();
             };
 
-            splitContainer1.Panel2.Controls.Add(_picjoystick);
+            //splitContainer1.Panel2.Controls.Add(_picjoystick); // COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picjoystick); // 16DEC2026_TransparentBG
             _picjoystick.BringToFront();
             toolTip1.SetToolTip(_picjoystick, "Joystick Setup");
 
@@ -8273,7 +8280,8 @@ namespace MissionPlanner.GCSViews
                 }
             };
 
-            splitContainer1.Panel2.Controls.Add(_picPreFlightHealthCheck);
+            //splitContainer1.Panel2.Controls.Add(_picPreFlightHealthCheck); // COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picPreFlightHealthCheck); // 16DEC2026_TransparentBG 
             _picPreFlightHealthCheck.BringToFront();
             toolTip1.SetToolTip(_picPreFlightHealthCheck, "pre-flight health check");
             // 07nov2026_preflightHealth end
@@ -8292,15 +8300,13 @@ namespace MissionPlanner.GCSViews
                 var bmp = global::MissionPlanner.Properties.Resources.signal_strength_icon;
                 if (bmp != null)
                     _picSignalStrength.Image = (Bitmap)bmp.Clone();
-                    _picSignalStrength.BackColor = Color.Gray;
-                    //_picSignalStrength.Parent = FlightPlanner.instance.MainMap; // Replace MainMap with your map variable name
-                    
             }
             catch
             {
-            }            
+            }
 
-            splitContainer1.Panel2.Controls.Add(_picSignalStrength);
+            //splitContainer1.Panel2.Controls.Add(_picSignalStrength);// COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picSignalStrength); // 16DEC2026_TransparentBG
             _picSignalStrength.BringToFront();
             toolTip1.SetToolTip(_picSignalStrength, "SignalStrength");
             // 30nov2026_signalIcon END
@@ -8423,7 +8429,7 @@ namespace MissionPlanner.GCSViews
                 Size = new Size(36, 36),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 TabStop = false,
-                BackColor = Color.Gray//Color.Transparent // 16DEC2026_TransparentBG
+                BackColor = Color.Transparent // 16DEC2026_TransparentBG
             };
             try
             {
@@ -8435,8 +8441,8 @@ namespace MissionPlanner.GCSViews
             {
                 MessageBox.Show("error in loading image");
             }
-            splitContainer1.Panel2.Controls.Add(_picEngineSts); // COMMENTED UNDER // 16DEC2026_TransparentBG
-            //gMapControl1.Controls.Add(_picEngineSts); // 16DEC2026_TransparentBG
+            //splitContainer1.Panel2.Controls.Add(_picEngineSts); // COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picEngineSts); // 16DEC2026_TransparentBG
             _picEngineSts.BringToFront();
             toolTip1.SetToolTip(_picEngineSts, "Engine Status");
             // 03Dec2026_EngStsIcon END
@@ -8448,7 +8454,7 @@ namespace MissionPlanner.GCSViews
                 Size = new Size(36, 36),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 TabStop = false,
-                BackColor = Color.LimeGreen
+                BackColor = Color.Transparent // 16DEC2026_TransparentBG
             };
             try
             {
@@ -8458,7 +8464,8 @@ namespace MissionPlanner.GCSViews
             }
             catch
             { }
-            splitContainer1.Panel2.Controls.Add(_picLeakStsOnMAP);
+            //splitContainer1.Panel2.Controls.Add(_picLeakStsOnMAP);
+            gMapControl1.Controls.Add(_picLeakStsOnMAP); // 16DEC2026_TransparentBG
             _picLeakStsOnMAP.BringToFront();
             toolTip1.SetToolTip(_picLeakStsOnMAP, "Leak status");
             // 04dec2026_LeakStsOnMAP END
@@ -8494,7 +8501,7 @@ namespace MissionPlanner.GCSViews
                 Size = new Size(36, 36),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 TabStop = false,
-                BackColor = Color.White
+                BackColor = Color.Transparent
             };
             try
             {
@@ -8508,7 +8515,8 @@ namespace MissionPlanner.GCSViews
             {
                 BUT_ShowMessages_Click(null, null);
             };
-            splitContainer1.Panel2.Controls.Add(_picShowMsgOnMAP);
+            //splitContainer1.Panel2.Controls.Add(_picShowMsgOnMAP); / COMMENTED UNDER // 16DEC2026_TransparentBG
+            gMapControl1.Controls.Add(_picShowMsgOnMAP); // 16DEC2026_TransparentBG
             _picShowMsgOnMAP.BringToFront();
             toolTip1.SetToolTip(_picShowMsgOnMAP, "messages");
             // 04dec2026_showMsgOnMAP END
@@ -10200,7 +10208,7 @@ namespace MissionPlanner.GCSViews
 
                                         lbl_LeakSts.ForeColor = (leakValue > 0.5) ? Color.White : Color.White;
                                         lbl_LeakSts.BackColor = (leakValue > 0.5) ? Color.LimeGreen : Color.Red;
-                                        _picLeakStsOnMAP.BackColor= (leakValue > 0.5) ? Color.LimeGreen : Color.Red;// 04dec2026_LeakStsOnMAP
+                                        //_picLeakStsOnMAP.BackColor= (leakValue > 0.5) ? Color.LimeGreen : Color.Red;// 04dec2026_LeakStsOnMAP // commented under 16DEC2026_TransparentBG
                                         _picLeakStsOnMAP.Image = (leakValue > 0.5) ? (global::MissionPlanner.Properties.Resources.noLeakIcon): (global::MissionPlanner.Properties.Resources.LeakIcon); // 04dec2026_LeakStsOnMAP
                                     }
                                 };
@@ -10221,24 +10229,22 @@ namespace MissionPlanner.GCSViews
                                         switch(sensValue)
                                         {
                                             case 1:
-                                                _picMAV_SENS.BackColor = Color.Lime;
+                                                //_picMAV_SENS.BackColor = Color.Lime; // commented under 16DEC2026_TransparentBG
                                                 _picMAV_SENS.Image = global::MissionPlanner.Properties.Resources.temperature_greenn;
                                                 break;
                                             case 2:
-                                                _picMAV_SENS.BackColor = Color.Yellow;
+                                                //_picMAV_SENS.BackColor = Color.Yellow; // commented under 16DEC2026_TransparentBG
                                                 _picMAV_SENS.Image = global::MissionPlanner.Properties.Resources.temperature_yelloww;
                                                 break;
                                             case 3:
-                                                _picMAV_SENS.BackColor = Color.OrangeRed;
+                                                //_picMAV_SENS.BackColor = Color.OrangeRed; // commented under 16DEC2026_TransparentBG
                                                 _picMAV_SENS.Image = global::MissionPlanner.Properties.Resources.temperature_redd;
                                                 break;
                                             default:
                                                 break;
-                                        }
-                                        e.Value = (sensValue > 0.5) ? "NO LEAK" : "LEAK DETECTED";
+                                        }                               
                                         
-                                        _picLeakStsOnMAP.BackColor = (sensValue > 0.5) ? Color.LimeGreen : Color.Red;// 04dec2026_LeakStsOnMAP
-                                        _picLeakStsOnMAP.Image = (sensValue > 0.5) ? (global::MissionPlanner.Properties.Resources.noLeakIcon) : (global::MissionPlanner.Properties.Resources.LeakIcon); // 04dec2026_LeakStsOnMAP
+                         
                                     }
                                 };
                                 //this.lbl_LeakSts.DataBindings.Add(binding);
@@ -10262,7 +10268,8 @@ namespace MissionPlanner.GCSViews
 
                                         lbl_EngineSts.ForeColor = EngSts ? Color.White : Color.Black;
                                         lbl_EngineSts.BackColor = EngSts ? Color.LimeGreen : Color.Gray;
-                                        _picEngineSts.BackColor = EngSts ? Color.Green : Color.OrangeRed;// 03Dec2026_EngStsIcon
+                                        //_picEngineSts.BackColor = EngSts ? Color.Green : Color.OrangeRed;// 03Dec2026_EngStsIcon // commented under 16DEC2026_TransparentBG
+                                        _picEngineSts.Image = EngSts ? (global::MissionPlanner.Properties.Resources.engineON): (global::MissionPlanner.Properties.Resources.engineOFF);
                                         //if (System.Convert.ToInt16(e.Value)==2)
                                         //{
                                         //    _picEngineSts.BackColor = Color.Orange;
@@ -11118,9 +11125,15 @@ namespace MissionPlanner.GCSViews
         private void btnCH7_Click(object sender, EventArgs e)
         {
             if (btnCH7_ON)
-            RCsignalSEnder(8, 1000);
+            {    
+                RCsignalSEnder(7, 1000);
+                btnCH7.Text = "Eco Speed ON";
+            }
             else
-            RCsignalSEnder(8, 1280);
+            { 
+                RCsignalSEnder(7, 1280);
+                btnCH7.Text = "Eco Speed OFF";
+            }
             btnCH7_ON = !btnCH7_ON;
             //MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
         }
@@ -11152,22 +11165,29 @@ namespace MissionPlanner.GCSViews
                 return;
             }
 
-            lblRFStatus.Text = rfAlive ? "RF Alive" : "RF Dead";            
-            lblRFStatus.ForeColor = !rfAlive
-                ? Color.Red
-                : rfActive ? Color.LimeGreen : Color.Gray;
-            lbl_RFsts_onMAP.ForeColor = !rfAlive //04dec2026_RFsts_onMAP
-                ? Color.Red
-                : rfActive ? Color.LimeGreen : Color.Gray;
+            string RFstatusText = (rfActive || rfAlive) ? "RF UP" : "RF DOWN";
+            Color RFbackColor = rfActive ? Color.Yellow : Color.Gray;
+            Color RFforeColor = rfActive ? Color.Black : (rfAlive ? Color.LimeGreen : Color.White);
 
-            lblSATStatus.Text = satAlive ? "SATCOM Alive" : "SATCOM Dead";
+            lblRFStatus.Text = RFstatusText;
+            lblRFStatus.BackColor = RFbackColor;
+            lblRFStatus.ForeColor = RFforeColor; //text undi ga
 
-            lblSATStatus.ForeColor = !satAlive
-                ? Color.Red
-                : satActive ? Color.LimeGreen : Color.Gray;
-            lbl_SATsts_onMAP.ForeColor = !rfAlive //04dec2026_SATsts_onMAP
-                ? Color.Red
-                : rfActive ? Color.LimeGreen : Color.Gray;
+            lbl_RFsts_onMAP.BackColor = RFbackColor; // 04dec2026_RFsts_onMAP
+            lbl_RFsts_onMAP.ForeColor = RFforeColor; // 04dec2026_RFsts_onMAP
+
+
+            string SATstatusText = (satActive || satAlive) ? "SATCOM UP" : "SATCOM DOWN";
+            Color SATbackColor = satActive ? Color.Yellow : Color.Gray;
+            Color SATforeColor = satActive ? Color.Black : (satAlive ? Color.LimeGreen : Color.White);
+
+            lblSATStatus.Text = SATstatusText;
+            lblSATStatus.BackColor = SATbackColor;
+            lblSATStatus.ForeColor = SATforeColor; //text undi ga
+
+            lblSATStatus.BackColor = SATbackColor; // 04dec2026_SATsts_onMAP
+            lblSATStatus.ForeColor = SATforeColor; // 04dec2026_SATsts_onMAP
+
         }
 
 

@@ -73,6 +73,8 @@ namespace MissionPlanner
     public partial class MainV2 : Form
     {
         private Process failoverProcess; // 12nov2026_mavfailoverSerial
+        private ManualResetEventSlim failoverPortReceived = new ManualResetEventSlim(false);
+        private string failoverUdpPort;
 
         private static readonly ILog log =
             LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
@@ -912,8 +914,8 @@ namespace MissionPlanner
 
                 titlebar = splash?.Text;
 
-                this.Text = "Saif Seas Planner V1.0_16Dec26_1900_FullScreenHeightOffset";
-                titlebar = "Saif Seas Planner V1.0_16Dec26_1900_FullScreenHeightOffset"; // for our version control
+                this.Text = "Saif Seas Planner V1.0_18Dec26_1740_135offset_SkipPortInput2";
+                titlebar = "Saif Seas Planner V1.0_18Dec26_1740_135offset_SkipPortInput2"; // for our version control
             }
 
             if (!MONO) // windows only
@@ -1796,7 +1798,7 @@ namespace MissionPlanner
                     {
                         using (OpenFileDialog ofd = new OpenFileDialog())
                         {
-                            ofd.Title = "Select MAVLink Failover EXE";
+                            ofd.Title = "Select MAVLink Failover SSC_n..EXE";
                             ofd.Filter = "Executable Files (*.exe)|*.exe";
 
                             if (ofd.ShowDialog() == DialogResult.OK)
@@ -1818,43 +1820,42 @@ namespace MissionPlanner
                                     failoverProcess.OutputDataReceived += FailoverOutputReceived;
                                     failoverProcess.ErrorDataReceived += FailoverOutputReceived;
 
+                                    failoverUdpPort = null;
+                                    failoverPortReceived.Reset();
                                     failoverProcess.Start();
 
                                     failoverProcess.BeginOutputReadLine();
                                     failoverProcess.BeginErrorReadLine();
 
+                                    // The failover executable prints this once during startup.
+                                    // Give the asynchronous output handler a chance to receive it
+                                    // before the user is asked whether to connect.
+                                    failoverPortReceived.Wait(TimeSpan.FromSeconds(5));
+
                                     // Ask whether to connect Mission Planner
                                     DialogResult result = MessageBox.Show(
                                         "Failover application started successfully.\n\n" +
-                                        "Do you want to connect Mission Planner to its UDP port?",
+                                        "Do you want to connect Mission Planner to its UDP port:"+ failoverUdpPort + "?",
                                         "MAVLink Failover"+ ofd.FileName,
                                         MessageBoxButtons.YesNo,
                                         MessageBoxIcon.Question);
 
                                     if (result == DialogResult.Yes)
                                     {
-                                        string exeName = Path.GetFileNameWithoutExtension(ofd.FileName);
-
-                                        if (exeName.Contains("SSC_6"))
-                                            portname = "14556";
-                                        else if (exeName.Contains("SSC_7"))
-                                            portname = "14557";
-                                        else if (exeName.Contains("SSC_4"))
-                                            portname = "14554";
-                                        else if (exeName.Contains("SSC_5"))
-                                            portname = "14555";
-                                        else
+                                        if (string.IsNullOrEmpty(failoverUdpPort))
                                         {
-                                            MessageBox.Show("Unable to identify vehicle SYSID from executable name.");
+                                            MessageBox.Show("Unable to identify the failover application's UDP port from its output.");
                                             return;
                                         }
+
+                                        portname = failoverUdpPort;
 
                                         // Continue with existing UDP connection workflow
                                         //comPort.BaseStream = new UdpSerial();
                                         
                                         comPort.BaseStream = new UdpSerial
                                         {
-                                            Port = portname
+                                            Port = portname, SkipPortInput = true
                                         };
                                         _connectionControl.CMB_serialport.Text = "UDP";
                                         break;
@@ -1884,38 +1885,38 @@ namespace MissionPlanner
 
                         break;
                     }
-                case "via FileT": //run with terminal
-                    {
-                        using (OpenFileDialog ofd = new OpenFileDialog())
-                        {
-                            ofd.Title = "Select MAVLink Failover EXE";
-                            ofd.Filter = "Executable Files (*.exe)|*.exe";
+                //case "via FileT": //run with terminal
+                //    {
+                //        using (OpenFileDialog ofd = new OpenFileDialog())
+                //        {
+                //            ofd.Title = "Select MAVLink Failover EXE";
+                //            ofd.Filter = "Executable Files (*.exe)|*.exe";
 
-                            if (ofd.ShowDialog() == DialogResult.OK)
-                            {
-                                try
-                                {
-                                    Process.Start(new ProcessStartInfo
-                                    {
-                                        FileName = ofd.FileName,
-                                        UseShellExecute = true
-                                    });
+                //            if (ofd.ShowDialog() == DialogResult.OK)
+                //            {
+                //                try
+                //                {
+                //                    Process.Start(new ProcessStartInfo
+                //                    {
+                //                        FileName = ofd.FileName,
+                //                        UseShellExecute = true
+                //                    });
 
-                                    MessageBox.Show(
-                                        "Failover application started successfully.",
-                                        "MAVLink Failover",
-                                        MessageBoxButtons.OK,
-                                        MessageBoxIcon.Information);
-                                }
-                                catch (Exception ex)
-                                {
-                                    MessageBox.Show("Failed to start application:\n" + ex.Message);
-                                }
-                            }
-                        }
+                //                    MessageBox.Show(
+                //                        "Failover application started successfully.",
+                //                        "MAVLink Failover",
+                //                        MessageBoxButtons.OK,
+                //                        MessageBoxIcon.Information);
+                //                }
+                //                catch (Exception ex)
+                //                {
+                //                    MessageBox.Show("Failed to start application:\n" + ex.Message);
+                //                }
+                //            }
+                //        }
 
-                        break;
-                    }
+                //        break;
+                //    }
                 // 12nov2026_mavfailoverSerial end
 
                 default:
@@ -2252,6 +2253,15 @@ namespace MissionPlanner
 
             string line = e.Data;
 
+            Match portMatch = Regex.Match(line,
+                @"Mission\s+Planner\s*->\s*UDP\s+(\d+)",
+                RegexOptions.IgnoreCase);
+            if (portMatch.Success)
+            {
+                failoverUdpPort = portMatch.Groups[1].Value;
+                failoverPortReceived.Set();
+            }
+
             if (line.Contains("STATUS |"))
             {
                 UpdateFailoverLabels(line);
@@ -2260,10 +2270,13 @@ namespace MissionPlanner
         private void UpdateFailoverLabels(string status) // 12nov2026_mavfailoverSerial
         {
             bool rfAlive = status.Contains("RF: UP");
-            bool satAlive = status.Contains("SATCOM: UP");
+            bool satAlive = status.Contains("SATCOM: UP") || status.Contains("TAILSCALE: UP")
+                || status.Contains("ZEROTIER: UP");
+
 
             bool rfActive = status.Contains("ACTIVE: RF");
-            bool satActive = status.Contains("ACTIVE: SATCOM");
+            bool satActive = status.Contains("ACTIVE: SATCOM") || status.Contains("ACTIVE: TAILSCALE") 
+                || status.Contains("ACTIVE: ZEROTIER");
 
             // Update the existing FlightData instance
             if (FlightData != null)
