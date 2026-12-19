@@ -93,7 +93,13 @@ namespace MissionPlanner.GCSViews
             this.bindingSourceGaugesTab = new System.Windows.Forms.BindingSource(this.components);
             this.G_SATCOM_curr = new AGaugeApp.AGauge();
             this.tableLayoutPanel_gaugeData = new System.Windows.Forms.TableLayoutPanel();
-            this.btn_LED = new MissionPlanner.Controls.MyButton();
+            this.btnCH7_high = new MissionPlanner.Controls.MyButton();
+            this.btn_LED_ON = new MissionPlanner.Controls.MyButton();
+            this.btnCH7_low = new MissionPlanner.Controls.MyButton();
+            this.lbl_disttowp = new System.Windows.Forms.Label();
+            this.btn_LED_OFF = new MissionPlanner.Controls.MyButton();
+            this.lblSATStatus = new System.Windows.Forms.Label();
+            this.lblRFStatus = new System.Windows.Forms.Label();
             this.lblGPS2 = new System.Windows.Forms.Label();
             this.lbl_EngineRuntime = new System.Windows.Forms.Label();
             this.lbl_signalStrength = new System.Windows.Forms.Label();
@@ -257,10 +263,6 @@ namespace MissionPlanner.GCSViews
             this.bindingSourceStatusTab = new System.Windows.Forms.BindingSource(this.components);
             this.timer_gauge = new System.Windows.Forms.Timer(this.components);
             this.dashboardTimer = new System.Windows.Forms.Timer(this.components);
-            this.lblRFStatus = new System.Windows.Forms.Label();
-            this.lblSATStatus = new System.Windows.Forms.Label();
-            this.lbl_disttowp = new System.Windows.Forms.Label();
-            this.btnCH7 = new MissionPlanner.Controls.MyButton();
             this.distanceBar1 = new MissionPlanner.Controls.DistanceBar();
             this.dataGridViewDashboard = new MissionPlanner.Controls.MyDataGridView();
             this.colCRAFT = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -1369,19 +1371,21 @@ namespace MissionPlanner.GCSViews
             // tableLayoutPanel_gaugeData
             // 
             resources.ApplyResources(this.tableLayoutPanel_gaugeData, "tableLayoutPanel_gaugeData");
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.btnCH7, 4, 2);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_disttowp, 4, 3);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.btn_LED, 1, 3);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblSATStatus, 4, 1);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblRFStatus, 4, 0);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblGPS2, 2, 3);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_EngineRuntime, 3, 3);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_signalStrength, 3, 1);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_distTraveled, 3, 2);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblGPS, 2, 2);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_Mode, 2, 1);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_EngineSts, 3, 0);
-            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_LeakSts, 2, 0);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btnCH7_high, 6, 2);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btn_LED_ON, 2, 3);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btnCH7_low, 5, 2);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_disttowp, 5, 3);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.btn_LED_OFF, 1, 3);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblSATStatus, 5, 1);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblRFStatus, 5, 0);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblGPS2, 3, 3);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_EngineRuntime, 4, 3);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_signalStrength, 4, 1);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_distTraveled, 4, 2);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lblGPS, 3, 2);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_Mode, 3, 1);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_EngineSts, 4, 0);
+            this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_LeakSts, 3, 0);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_Connected, 0, 3);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.BUT_ARM, 1, 0);
             this.tableLayoutPanel_gaugeData.Controls.Add(this.CMB_setwp, 0, 2);
@@ -1391,20 +1395,89 @@ namespace MissionPlanner.GCSViews
             this.tableLayoutPanel_gaugeData.Controls.Add(this.lbl_ARM, 0, 0);
             this.tableLayoutPanel_gaugeData.Name = "tableLayoutPanel_gaugeData";
             // 
-            // btn_LED
+            // btnCH7_high
             // 
-            this.btn_LED.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
-            this.btn_LED.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
-            this.btn_LED.ColorMouseDown = System.Drawing.Color.Empty;
-            this.btn_LED.ColorMouseOver = System.Drawing.Color.Empty;
-            this.btn_LED.ColorNotEnabled = System.Drawing.Color.Empty;
-            resources.ApplyResources(this.btn_LED, "btn_LED");
-            this.btn_LED.Name = "btn_LED";
-            this.btn_LED.TextColor = System.Drawing.Color.White;
-            this.btn_LED.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
-            this.toolTip1.SetToolTip(this.btn_LED, resources.GetString("btn_LED.ToolTip"));
-            this.btn_LED.UseVisualStyleBackColor = true;
-            this.btn_LED.Click += new System.EventHandler(this.btn_LED_Click);
+            this.btnCH7_high.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btnCH7_high.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btnCH7_high.ColorMouseDown = System.Drawing.Color.Empty;
+            this.btnCH7_high.ColorMouseOver = System.Drawing.Color.Empty;
+            this.btnCH7_high.ColorNotEnabled = System.Drawing.Color.Empty;
+            resources.ApplyResources(this.btnCH7_high, "btnCH7_high");
+            this.btnCH7_high.Name = "btnCH7_high";
+            this.btnCH7_high.TextColor = System.Drawing.Color.White;
+            this.btnCH7_high.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
+            this.toolTip1.SetToolTip(this.btnCH7_high, resources.GetString("btnCH7_high.ToolTip"));
+            this.btnCH7_high.UseVisualStyleBackColor = true;
+            this.btnCH7_high.Click += new System.EventHandler(this.btnCH7_high_Click);
+            // 
+            // btn_LED_ON
+            // 
+            this.btn_LED_ON.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btn_LED_ON.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btn_LED_ON.ColorMouseDown = System.Drawing.Color.Empty;
+            this.btn_LED_ON.ColorMouseOver = System.Drawing.Color.Empty;
+            this.btn_LED_ON.ColorNotEnabled = System.Drawing.Color.Empty;
+            resources.ApplyResources(this.btn_LED_ON, "btn_LED_ON");
+            this.btn_LED_ON.Name = "btn_LED_ON";
+            this.btn_LED_ON.TextColor = System.Drawing.Color.White;
+            this.btn_LED_ON.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
+            this.toolTip1.SetToolTip(this.btn_LED_ON, resources.GetString("btn_LED_ON.ToolTip"));
+            this.btn_LED_ON.UseVisualStyleBackColor = true;
+            this.btn_LED_ON.Click += new System.EventHandler(this.btn_LED_ON_Click);
+            // 
+            // btnCH7_low
+            // 
+            this.btnCH7_low.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btnCH7_low.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btnCH7_low.ColorMouseDown = System.Drawing.Color.Empty;
+            this.btnCH7_low.ColorMouseOver = System.Drawing.Color.Empty;
+            this.btnCH7_low.ColorNotEnabled = System.Drawing.Color.Empty;
+            resources.ApplyResources(this.btnCH7_low, "btnCH7_low");
+            this.btnCH7_low.Name = "btnCH7_low";
+            this.btnCH7_low.TextColor = System.Drawing.Color.White;
+            this.btnCH7_low.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
+            this.toolTip1.SetToolTip(this.btnCH7_low, resources.GetString("btnCH7_low.ToolTip"));
+            this.btnCH7_low.UseVisualStyleBackColor = true;
+            this.btnCH7_low.Click += new System.EventHandler(this.btnCH7_low_Click);
+            // 
+            // lbl_disttowp
+            // 
+            resources.ApplyResources(this.lbl_disttowp, "lbl_disttowp");
+            this.lbl_disttowp.BackColor = System.Drawing.Color.Gray;
+            this.tableLayoutPanel_gaugeData.SetColumnSpan(this.lbl_disttowp, 2);
+            this.lbl_disttowp.ForeColor = System.Drawing.Color.White;
+            this.lbl_disttowp.Name = "lbl_disttowp";
+            // 
+            // btn_LED_OFF
+            // 
+            this.btn_LED_OFF.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btn_LED_OFF.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
+            this.btn_LED_OFF.ColorMouseDown = System.Drawing.Color.Empty;
+            this.btn_LED_OFF.ColorMouseOver = System.Drawing.Color.Empty;
+            this.btn_LED_OFF.ColorNotEnabled = System.Drawing.Color.Empty;
+            resources.ApplyResources(this.btn_LED_OFF, "btn_LED_OFF");
+            this.btn_LED_OFF.Name = "btn_LED_OFF";
+            this.btn_LED_OFF.TextColor = System.Drawing.Color.White;
+            this.btn_LED_OFF.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
+            this.toolTip1.SetToolTip(this.btn_LED_OFF, resources.GetString("btn_LED_OFF.ToolTip"));
+            this.btn_LED_OFF.UseVisualStyleBackColor = true;
+            this.btn_LED_OFF.Click += new System.EventHandler(this.btn_LED_OFF_Click);
+            // 
+            // lblSATStatus
+            // 
+            resources.ApplyResources(this.lblSATStatus, "lblSATStatus");
+            this.lblSATStatus.BackColor = System.Drawing.Color.Gray;
+            this.tableLayoutPanel_gaugeData.SetColumnSpan(this.lblSATStatus, 2);
+            this.lblSATStatus.ForeColor = System.Drawing.Color.White;
+            this.lblSATStatus.Name = "lblSATStatus";
+            // 
+            // lblRFStatus
+            // 
+            resources.ApplyResources(this.lblRFStatus, "lblRFStatus");
+            this.lblRFStatus.BackColor = System.Drawing.Color.Gray;
+            this.tableLayoutPanel_gaugeData.SetColumnSpan(this.lblRFStatus, 2);
+            this.lblRFStatus.ForeColor = System.Drawing.Color.White;
+            this.lblRFStatus.Name = "lblRFStatus";
             // 
             // lblGPS2
             // 
@@ -1476,6 +1549,7 @@ namespace MissionPlanner.GCSViews
             this.BUT_ARM.ColorMouseDown = System.Drawing.Color.Empty;
             this.BUT_ARM.ColorMouseOver = System.Drawing.Color.Empty;
             this.BUT_ARM.ColorNotEnabled = System.Drawing.Color.Empty;
+            this.tableLayoutPanel_gaugeData.SetColumnSpan(this.BUT_ARM, 2);
             resources.ApplyResources(this.BUT_ARM, "BUT_ARM");
             this.BUT_ARM.Name = "BUT_ARM";
             this.BUT_ARM.TextColor = System.Drawing.Color.White;
@@ -1501,6 +1575,7 @@ namespace MissionPlanner.GCSViews
             this.BUT_setwp.ColorMouseDown = System.Drawing.Color.Empty;
             this.BUT_setwp.ColorMouseOver = System.Drawing.Color.Empty;
             this.BUT_setwp.ColorNotEnabled = System.Drawing.Color.Empty;
+            this.tableLayoutPanel_gaugeData.SetColumnSpan(this.BUT_setwp, 2);
             resources.ApplyResources(this.BUT_setwp, "BUT_setwp");
             this.BUT_setwp.Name = "BUT_setwp";
             this.BUT_setwp.TextColor = System.Drawing.Color.White;
@@ -1524,6 +1599,7 @@ namespace MissionPlanner.GCSViews
             this.BUT_setmode.ColorMouseDown = System.Drawing.Color.Empty;
             this.BUT_setmode.ColorMouseOver = System.Drawing.Color.Empty;
             this.BUT_setmode.ColorNotEnabled = System.Drawing.Color.Empty;
+            this.tableLayoutPanel_gaugeData.SetColumnSpan(this.BUT_setmode, 2);
             resources.ApplyResources(this.BUT_setmode, "BUT_setmode");
             this.BUT_setmode.Name = "BUT_setmode";
             this.BUT_setmode.TextColor = System.Drawing.Color.White;
@@ -4191,42 +4267,6 @@ namespace MissionPlanner.GCSViews
             this.dashboardTimer.Interval = 1000;
             this.dashboardTimer.Tick += new System.EventHandler(this.dashboardTimer_Tick);
             // 
-            // lblRFStatus
-            // 
-            resources.ApplyResources(this.lblRFStatus, "lblRFStatus");
-            this.lblRFStatus.BackColor = System.Drawing.Color.Gray;
-            this.lblRFStatus.ForeColor = System.Drawing.Color.White;
-            this.lblRFStatus.Name = "lblRFStatus";
-            // 
-            // lblSATStatus
-            // 
-            resources.ApplyResources(this.lblSATStatus, "lblSATStatus");
-            this.lblSATStatus.BackColor = System.Drawing.Color.Gray;
-            this.lblSATStatus.ForeColor = System.Drawing.Color.White;
-            this.lblSATStatus.Name = "lblSATStatus";
-            // 
-            // lbl_disttowp
-            // 
-            resources.ApplyResources(this.lbl_disttowp, "lbl_disttowp");
-            this.lbl_disttowp.BackColor = System.Drawing.Color.Gray;
-            this.lbl_disttowp.ForeColor = System.Drawing.Color.White;
-            this.lbl_disttowp.Name = "lbl_disttowp";
-            // 
-            // btnCH7
-            // 
-            this.btnCH7.BGGradBot = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
-            this.btnCH7.BGGradTop = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(125)))), ((int)(((byte)(255)))));
-            this.btnCH7.ColorMouseDown = System.Drawing.Color.Empty;
-            this.btnCH7.ColorMouseOver = System.Drawing.Color.Empty;
-            this.btnCH7.ColorNotEnabled = System.Drawing.Color.Empty;
-            resources.ApplyResources(this.btnCH7, "btnCH7");
-            this.btnCH7.Name = "btnCH7";
-            this.btnCH7.TextColor = System.Drawing.Color.White;
-            this.btnCH7.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
-            this.toolTip1.SetToolTip(this.btnCH7, resources.GetString("btnCH7.ToolTip"));
-            this.btnCH7.UseVisualStyleBackColor = true;
-            this.btnCH7.Click += new System.EventHandler(this.btnCH7_Click);
-            // 
             // distanceBar1
             // 
             resources.ApplyResources(this.distanceBar1, "distanceBar1");
@@ -4590,6 +4630,7 @@ namespace MissionPlanner.GCSViews
             // 
             // FlightData
             // 
+            this.BackColor = System.Drawing.SystemColors.Control;
             this.Controls.Add(this.MainH);
             resources.ApplyResources(this, "$this");
             this.Name = "FlightData";
@@ -4974,13 +5015,15 @@ private AGaugeApp.AGauge G_engineTemp;// 03june26_task2
         private Label lbl_EngineRuntime;
         private AGaugeApp.AGauge Galt2;
         private Label lblGPS2;
-        private Controls.MyButton btn_LED;
+        private Controls.MyButton btn_LED_OFF;
         private Label lbl_EngineSts;
         private ToolStripMenuItem addRemoveMessagesTabToolStripMenuItem;
-        private Controls.MyButton btnCH7;
+        private Controls.MyButton btnCH7_low;
         private Label lbl_disttowp;
         private Label lblSATStatus;
         private Label lblRFStatus;
+        private Controls.MyButton btn_LED_ON;
+        private Controls.MyButton btnCH7_high;
         //private Label label_batp_onGauge;
     }
 }

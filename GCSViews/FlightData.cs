@@ -398,6 +398,10 @@ namespace MissionPlanner.GCSViews
 
         }
 
+        private Color defaultBtnColor; // 18dec2026_ch7
+        private bool isCh7LowActive = false; // 18dec2026_ch7BGcolor
+        private bool isCh7HighActive = false; // 18dec2026_ch7BGcolor
+
         public FlightData()
         {
             log.Info("Ctor Start");
@@ -997,7 +1001,7 @@ namespace MissionPlanner.GCSViews
             this.G_fuel.DoubleClick += G_fuel_DoubleClick;
 
 
-            
+            defaultBtnColor = btnCH7_high.BGGradBot; // 18dec2026_ch7
         }
 
         
@@ -1408,7 +1412,7 @@ namespace MissionPlanner.GCSViews
                 tabControlactions.TabPages.Add(tabMapView);
                 tabControlactions.TabPages.Add(tabCamera);
                 tabControlactions.TabPages.Add(tabPagemessages);
-                tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
+                //tabControlactions.TabPages.Add(tabScripts); // 29oct2026_joystickScript 
                 tabControlactions.SelectedIndex = 0;
             }
 
@@ -6366,7 +6370,7 @@ namespace MissionPlanner.GCSViews
 
             // Ignore normal tabs
             if (/* clicked == tabDashboard  04aug2026_DashboardTab ||*/  clicked == tabGauges || clicked == tabQuick /* test_addingQuicktab_29sep2026 */ || clicked == tabMapView
-                || clicked==tabPagemessages ||  clicked== tabCamera /* 05oct2026_CameraTab*/ || clicked == tabScripts/*  29oct2026_joystickScript */) 
+                || clicked==tabPagemessages ||  clicked== tabCamera /* 05oct2026_CameraTab*/ /*|| clicked == tabScripts  29oct2026_joystickScript */) 
                 return;
 
             // Placeholder vehicle tab clicked i.e auv1, auv2 (non gauge auv tab) clicked
@@ -10682,7 +10686,7 @@ namespace MissionPlanner.GCSViews
                 if (tabControlactions.TabPages[i] != tabGauges && tabControlactions.TabPages[i] != tabDashboard && tabControlactions.TabPages[i] != tabQuick /* test_addingQuicktab_29sep2026 */ 
                     && tabControlactions.TabPages[i] != tabMapView
                     && tabControlactions.TabPages[i]!= tabPagemessages && tabControlactions.TabPages[i] != tabCamera /* 05oct2026_CameraTab */
-                    && tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
+                    //&& tabControlactions.TabPages[i]!=tabScripts /* 29oct2026_joystickScript */
                     )
                 {
                     tabControlactions.TabPages.RemoveAt(i);
@@ -10705,10 +10709,10 @@ namespace MissionPlanner.GCSViews
                 tabControlactions.TabPages.Insert(Math.Min(2, tabControlactions.TabPages.Count), tabCamera);
             }
 
-            if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
-            {
-                tabControlactions.TabPages.Insert(3, tabScripts);
-            }
+            //if (!tabControlactions.TabPages.Contains(tabScripts)) // 29oct2026_joystickScript
+            //{
+            //    tabControlactions.TabPages.Insert(3, tabScripts);
+            //}
 
 
             //test_addingQuicktab_29sep2026 start
@@ -11070,35 +11074,70 @@ namespace MissionPlanner.GCSViews
         }
 
         private bool ledButtonIsOn = false;
-        private void btn_LED_Click(object sender, EventArgs e ) // 22nov2026_LEDbutton
-        { // this will run simultaniously with hw joystick
-            try
-            {
-                ledButtonIsOn = !ledButtonIsOn;
 
-                int channel = 8;  // Dedicated LED RC channel is 8
-                int pwmOn = 1100;
-                int pwmOff = 1900;
 
-                int pwm = ledButtonIsOn ? pwmOn : pwmOff;
+        //private void btn_LED_ON_Click(object sender, EventArgs e)
+        //{
+        //    RCsignalSEnder(8, 1100);
+        //    btn_LED_ON.Enabled = false;  // gray out ON button
+        //    btn_LED_OFF.Enabled = true;  // enable OFF button
+        //}
 
-                string code = string.Format(
-                    "Script.SendRC({0}, {1}, True)",
-                    channel,
-                    pwm);
+        //private void btn_LED_OFF_Click(object sender, EventArgs e)
+        //{
+        //    RCsignalSEnder(8, 1900);
+        //    btn_LED_OFF.Enabled = false; // gray out OFF button
+        //    btn_LED_ON.Enabled = true;   // enable ON button
+        //}
+        // State tracking flags (matching your CH7 pattern)
 
-                RunVirtualButtonPythonCommand(code);
 
-                btn_LED.Text = ledButtonIsOn ? "FLASH ON" : "FLASH OFF";
-            }
-            catch (Exception ex)
-            {
-                ledButtonIsOn = !ledButtonIsOn;
+        private bool isFlasherOnActive = false;
+        private bool isFlasherOffActive = false;
 
-                CustomMessageBox.Show(
-                    "Failed to send LED RC command: " + ex.Message);
-            }
+        public void ActivateFlasherON() // we made this so to call it from joysticksetup.cs so when joystick enabled we call it
+        {
+            isFlasherOnActive = false; // ensure it runs even if called on reset
+            btn_LED_ON_Click(this, EventArgs.Empty);
         }
+
+        private void btn_LED_ON_Click(object sender, EventArgs e)
+        {
+            // ignore click if ON is already active
+            if (isFlasherOnActive) return;
+
+            RCsignalSEnder(8, 1100);
+
+            isFlasherOnActive = true;
+            isFlasherOffActive = false;
+
+            btn_LED_ON.BGGradBot = Color.Green;
+            btn_LED_ON.BGGradTop = Color.Green;
+
+            btn_LED_OFF.BGGradBot = Color.FromArgb(0, 174, 239);
+            btn_LED_OFF.BGGradTop = Color.FromArgb(0, 174, 239);
+        }
+
+        private void btn_LED_OFF_Click(object sender, EventArgs e)
+        {
+            // ignore click if OFF is already active
+            if (isFlasherOffActive) return;
+
+            RCsignalSEnder(8, 1900);
+
+            isFlasherOffActive = true;
+            isFlasherOnActive = false;
+
+            btn_LED_OFF.BGGradBot = Color.Orange;
+            btn_LED_OFF.BGGradTop = Color.Orange;
+
+            btn_LED_ON.BGGradBot = Color.FromArgb(0, 174, 239);
+            btn_LED_ON.BGGradTop = Color.FromArgb(0, 174, 239);
+        }
+
+
+
+
 
         private void RCsignalSEnder(int ch, int val) // 05dec2026_RCsgnalSender
         { // this will run simultaniously with hw joystick
@@ -11120,23 +11159,91 @@ namespace MissionPlanner.GCSViews
 
         }
 
-        bool btnCH7_ON = true;
-        Color btnCH7_color= Color.White;
-        private void btnCH7_Click(object sender, EventArgs e)
+        //bool btnCH7_ON = true;
+        //Color btnCH7_color= Color.White;
+        //private void btnCH7_Click(object sender, EventArgs e)
+        //{
+        //    if (btnCH7_ON)
+        //    {    
+        //        RCsignalSEnder(7, 1000);
+        //        btnCH7.Text = "Eco Speed ON";
+        //    }
+        //    else
+        //    { 
+        //        RCsignalSEnder(7, 2000);
+        //        btnCH7.Text = "Eco Speed OFF";
+        //    }
+        //    btnCH7_ON = !btnCH7_ON;
+        //    //MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
+        //}
+
+        public void ActivateCh7Low()  // 18dec2026_ch7 // we made this so to call it from joysticksetup.cs so when joystick enabled we call it
         {
-            if (btnCH7_ON)
-            {    
-                RCsignalSEnder(7, 1000);
-                btnCH7.Text = "Eco Speed ON";
-            }
-            else
-            { 
-                RCsignalSEnder(7, 1280);
-                btnCH7.Text = "Eco Speed OFF";
-            }
-            btnCH7_ON = !btnCH7_ON;
-            //MessageBox.Show("btnCH7_ON:"+btnCH7_ON.ToString());
+            isCh7LowActive = false; // 18dec2026_ch7BGcolor //  ensure it runs even if called on reset
+            btnCH7_low_Click(this, EventArgs.Empty);
+
         }
+        // Save the original designer colors on startup
+        
+        private void btnCH7_low_Click(object sender, EventArgs e) // 18dec2026_ch7
+        {
+            //18dec2026_ch7BGColor start
+            // AS WE ARE NOT DISABLING JUST MAKE IT RETURN
+
+            // ignore click if LOW is already active
+            if (isCh7LowActive) return; 
+
+
+            RCsignalSEnder(7, 1000);
+
+            isCh7LowActive = true;
+            isCh7HighActive = false;
+
+            // btn lOW = active => disabled + green color
+            //btnCH7_low.BackColor = Color.Green;
+            btnCH7_low.BGGradBot = Color.Green;
+            btnCH7_low.BGGradTop = Color.Green;
+
+            // btn hige = ready =>> enabled + go to original color
+            //btnCH7_high.BackColor = defaultBtnColor;
+            btnCH7_high.BGGradBot = Color.FromArgb(0, 174, 239);
+            btnCH7_high.BGGradTop = Color.FromArgb( 0, 174, 239); ;
+            //18dec2026_ch7BGColor end
+
+            //CODE WITH NO COLORS
+            //RCsignalSEnder(7, 1000);// sending once     
+            //btnCH7_low.Enabled = false; //gray out LOW button
+            //btnCH7_high.Enabled = true;   //enable HIGH button
+        }
+
+        private void btnCH7_high_Click(object sender, EventArgs e) // 18dec2026_ch7
+        {
+            //18dec2026_ch7BGColor start
+            if (isCh7HighActive) return;
+
+            RCsignalSEnder(7, 2000);
+
+            isCh7HighActive = true;
+            isCh7LowActive = false;
+
+            // active = Orange, inactive = Original
+            //btnCH7_high.BackColor = Color.Orange;
+            btnCH7_high.BGGradBot = Color.Orange;
+            btnCH7_high.BGGradTop = Color.Orange;
+
+            //btnCH7_low.BackColor = defaultBtnColor;
+            btnCH7_low.BGGradBot = Color.FromArgb(0, 174, 239); ;//Color.FromArgb(45, 125, 255); ;
+            btnCH7_low.BGGradTop = Color.FromArgb(0, 174, 239); ; // Color.FromArgb(45, 125, 255); ;
+            //18dec2026_ch7BGColor end
+
+
+            //CODE WITH NO COLORS
+            //RCsignalSEnder(7, 2000);// sending once    
+            //btnCH7_high.Enabled = false; // gray out high button
+            //btnCH7_low.Enabled = true; //enable low button
+        }
+
+
 
         bool tabPagemessagesVisible = false;
         private void addRemoveMessagesTabToolStripMenuItem_Click(object sender, EventArgs e)
@@ -11154,6 +11261,8 @@ namespace MissionPlanner.GCSViews
 
             }
         }
+
+        
 
         public void UpdateFailoverStatus(bool rfAlive, bool rfActive,
     bool satAlive, bool satActive) // 12nov2026_mavfailoverSerial

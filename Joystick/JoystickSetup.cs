@@ -233,6 +233,9 @@ namespace MissionPlanner.Joystick
                 Settings.Instance["joystick_name"] = "Virtual Joystick";
 
                 BUT_enable.Text = "Disable";
+
+                MainV2.instance?.FlightData?.ActivateCh7Low(); // set low eco speed even if virtual joystick
+                MainV2.instance?.FlightData?.ActivateFlasherON();//set flashed ON when joystick was enabled 
                 return;
             }
             // 04nov2026_separatingVjoystick end
@@ -276,6 +279,9 @@ namespace MissionPlanner.Joystick
                 BUT_enable.Text = "Disable";
 
                 //timer1.Start();
+
+                MainV2.instance?.FlightData?.ActivateCh7Low(); // set low speed when joystick was enabled 
+                MainV2.instance?.FlightData?.ActivateFlasherON(); //set flashed ON when joystick was enabled 
             }
             else
             {
@@ -294,7 +300,7 @@ namespace MissionPlanner.Joystick
             //MessageBox.Show(this.GetType().ToString()); // 11june26_task2
             // commented under 14oct2026_virtualJoystick_GUI ((Form)this.Parent)?.Close(); // 11june26_task2
 
-
+            
         }
 
         private void BUT_save_Click(object sender, EventArgs e)
