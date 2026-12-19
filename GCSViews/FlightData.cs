@@ -30,6 +30,7 @@ using System.Linq;
 using System.Net;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets; //19dec2026_remoteRemote
 using System.Reflection;
 using System.Text;
 using System.Threading;
@@ -254,6 +255,15 @@ namespace MissionPlanner.GCSViews
         private Thread virtualRcWorkerThread; // 30oct2026_joystickPyScript
         private volatile bool virtualRcWorkerRunning; // 30oct2026_joystickPyScript
         private readonly object virtualRcWorkerLock = new object(); // 30oct2026_joystickPyScript
+
+        // 19dec2026_remoteRemote START
+        // UDP input from the external PH controller. This is deliberately a
+        // separate socket from Mission Planner's MAVLink/telemetry UDP sockets.
+        private const int PhRcUdpPort = 7007;
+        private UdpClient phRcUdpReceiver;
+        private CancellationTokenSource phRcUdpCancellation;
+        // 19dec2026_remoteRemote END
+
         public void RunVirtualButtonPythonCommand(string code) // 30oct2026_joystickPyScript
         {
             if (virtualButtonScript == null)
@@ -406,6 +416,8 @@ namespace MissionPlanner.GCSViews
         {
             log.Info("Ctor Start");
             InitializeComponent();
+
+            StartPhRcUdpReceiver(); // 19dec2026_remoteRemote
 
             if (MainH.Panel1.Controls.Contains(tableMap))
             {
@@ -1460,6 +1472,7 @@ namespace MissionPlanner.GCSViews
 
         protected override void Dispose(bool disposing)
         {
+            StopPhRcUdpReceiver();// 19dec2026_remoteRemote 
             base.Dispose(disposing);
 
             MainV2.comPort.logreadmode = false;
@@ -11153,6 +11166,85 @@ namespace MissionPlanner.GCSViews
                 CustomMessageBox.Show("Failed to send RC command: " + ex.Message);
             }
         }
+
+
+        // 19dec2026_remoteRemote START
+        /// <summary>
+        /// Listens for UTF-8 packets in the form "channel,pwm", for example
+        /// "8,1900", from the external PH controller.
+        /// </summary>
+        private void StartPhRcUdpReceiver()
+        {
+            if (phRcUdpReceiver != null)
+                return;
+
+            try
+            {
+                phRcUdpCancellation = new CancellationTokenSource();
+                phRcUdpReceiver = new UdpClient(PhRcUdpPort);
+
+                Task.Run(() => ReceivePhRcUdpPacketsAsync(phRcUdpCancellation.Token));
+                log.Info("PH RC UDP listener started on port " + PhRcUdpPort);
+            }
+            catch (SocketException ex)
+            {
+                // Port 7007 may already be owned by another application. Do
+                // not prevent Mission Planner from starting in that case.
+                log.Warn("PH RC UDP listener could not start on port " + PhRcUdpPort + ": " + ex.Message);
+                phRcUdpReceiver?.Close();
+                phRcUdpReceiver = null;
+                phRcUdpCancellation?.Dispose();
+                phRcUdpCancellation = null;
+            }
+        }
+
+        private async Task ReceivePhRcUdpPacketsAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                while (!cancellationToken.IsCancellationRequested)
+                {
+                    UdpReceiveResult result = await phRcUdpReceiver.ReceiveAsync().ConfigureAwait(false);
+                    string message = Encoding.UTF8.GetString(result.Buffer).Trim();
+                    string[] parts = message.Split(',');
+
+                    if (parts.Length != 2 ||
+                        !int.TryParse(parts[0].Trim(), out int channel) ||
+                        !int.TryParse(parts[1].Trim(), out int pwm))
+                    {
+                        log.Warn("Ignoring invalid PH RC UDP packet: " + message);
+                        continue;
+                    }
+
+                    if (IsDisposed || !IsHandleCreated)
+                        continue;
+
+                    BeginInvoke((Action)(() => RCsignalSEnder(channel, pwm)));
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                // Expected when Mission Planner shuts down.
+            }
+            catch (SocketException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Expected when the listener is stopped.
+            }
+            catch (Exception ex)
+            {
+                log.Warn("PH RC UDP listener stopped: " + ex.Message);
+            }
+        }
+
+        private void StopPhRcUdpReceiver()
+        {
+            phRcUdpCancellation?.Cancel();
+            phRcUdpReceiver?.Close();
+            phRcUdpReceiver = null;
+            phRcUdpCancellation?.Dispose();
+            phRcUdpCancellation = null;
+        }
+        // 19dec2026_remoteRemote end
 
         private void quickView1_PaintSurface(object sender, SkiaSharp.Views.Desktop.SKPaintSurfaceEventArgs e)
         {
