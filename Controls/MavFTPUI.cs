@@ -20,6 +20,7 @@ namespace MissionPlanner.Controls
 
         private MAVLinkInterface _mav;
         private MAVFtp _mavftp;
+        private readonly int _uiThreadId;
 
         public MavFTPUI() : this(MainV2.comPort)
         {
@@ -27,6 +28,7 @@ namespace MissionPlanner.Controls
 
         public MavFTPUI(MAVLinkInterface mav)
         {
+            _uiThreadId = Environment.CurrentManagedThreadId;
             _mav = mav;
             _mavftp = new MAVFtp(_mav, (byte)_mav.sysidcurrent, (byte)mav.compidcurrent);
             DateTime nextupdate = DateTime.UtcNow;
@@ -71,56 +73,69 @@ namespace MissionPlanner.Controls
 
         private async void PopulateTreeView()
         {
+            if (Environment.CurrentManagedThreadId != _uiThreadId)
+            {
+                if (IsHandleCreated)
+                    BeginInvoke(new Action(PopulateTreeView));
+                return;
+            }
+
+            if (IsDisposed || _mavftp == null)
+                return;
+
+            treeView1.BeginUpdate();
+            treeView1.Enabled = false;
+            treeView1.Nodes.Clear();
             toolStripStatusLabel1.Text = "Updating Folders";
             toolStripProgressBar1.ProgressBar.Style = ProgressBarStyle.Marquee;
 
-            treeView1.BeginUpdate();
-
-            treeView1.Enabled = false;
-
-            treeView1.Nodes.Clear();
-
-            TreeNode rootNode = null;
-
-            DirectoryInfo info = new DirectoryInfo(@"/", _mavftp);
-            if (info.Exists)
+            try
             {
-                rootNode = new TreeNode(info.Name, 0, 0);
-                rootNode.Tag = info;
-                await PopulateDirectories(await info.GetDirectories().ConfigureAwait(true), rootNode).ConfigureAwait(true);
-                treeView1.Nodes.Add(rootNode);
+                TreeNode rootNode = null;
+                DirectoryInfo[] rootDirs = new DirectoryInfo[0];
+
+                var info = new DirectoryInfo(@"/", _mavftp);
+                if (info.Exists)
+                {
+                    var node = new TreeNode(info.Name, 0, 0) { Tag = info };
+                    rootDirs = await info.GetDirectories().ConfigureAwait(true);
+                    await PopulateDirectories(rootDirs, node).ConfigureAwait(true);
+                    treeView1.Nodes.Add(node);
+                    rootNode = node;
+                }
+
+                // ArduPilot 4.6+ lists @SYS in the root response. Only query it
+                // separately for older firmware, avoiding an extra FTP round trip.
+                info = new DirectoryInfo(@"@SYS/", _mavftp);
+                if (info.Exists && !rootDirs.Any(a => a.Name == "@SYS"))
+                {
+                    var node = new TreeNode(info.Name, 0, 0) { Tag = info };
+                    await PopulateDirectories(await info.GetDirectories().ConfigureAwait(true), node).ConfigureAwait(true);
+                    treeView1.Nodes.Add(node);
+                    rootNode = rootNode ?? node;
+                }
+
+                toolStripStatusLabel1.Text = "Ready";
+                if (rootNode != null)
+                {
+                    treeView1.SelectedNode = rootNode;
+                    TreeView1_NodeMouseClick(this, new TreeNodeMouseClickEventArgs(rootNode, MouseButtons.Left, 1, 1, 1));
+                }
             }
-            /*
-            info = new DirectoryInfo(@"@ROMFS/", _mavftp);
-            if (info.Exists)
+            catch (Exception ex)
             {
-                rootNode = new TreeNode("@ROMFS", 0, 0);
-                rootNode.Tag = info;
-                await PopulateDirectories(await info.GetDirectories().ConfigureAwait(true), rootNode).ConfigureAwait(true);
-                treeView1.Nodes.Add(rootNode);
+                log.Error("Unable to populate MAVFTP directories", ex);
+                toolStripStatusLabel1.Text = "MAVFTP unavailable: " + ex.Message;
             }
-            */
-            info = new DirectoryInfo(@"@SYS/", _mavftp);
-            if (info.Exists)
+            finally
             {
-                rootNode = new TreeNode("@SYS", 0, 0);
-                rootNode.Tag = info;
-                await PopulateDirectories(await info.GetDirectories().ConfigureAwait(true), rootNode).ConfigureAwait(true);
-                treeView1.Nodes.Add(rootNode);
+                if (!IsDisposed)
+                {
+                    treeView1.Enabled = true;
+                    treeView1.EndUpdate();
+                    toolStripProgressBar1.ProgressBar.Style = ProgressBarStyle.Blocks;
+                }
             }
-            
-
-            toolStripStatusLabel1.Text = "Ready";
-
-            treeView1.Enabled = true;
-            
-            treeView1.EndUpdate();
-
-            toolStripProgressBar1.ProgressBar.Style = ProgressBarStyle.Blocks;
-
-            treeView1.SelectedNode = rootNode;
-
-            TreeView1_NodeMouseClick(this, new TreeNodeMouseClickEventArgs(rootNode, MouseButtons.Left, 1, 1, 1));
         }
 
         private async Task PopulateDirectories(DirectoryInfo[] subDirs,
@@ -140,12 +155,21 @@ namespace MissionPlanner.Controls
 
         private async void TreeView1_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            if (e.Node == null)
+            if (Environment.CurrentManagedThreadId != _uiThreadId)
+            {
+                if (IsHandleCreated)
+                    BeginInvoke(new Action(() => TreeView1_NodeMouseClick(sender, e)));
+                return;
+            }
+
+            if (e == null || e.Node == null || !(e.Node.Tag is DirectoryInfo))
                 return;
 
-            TreeNode newSelected = e.Node;
-            listView1.Items.Clear();
-            DirectoryInfo nodeDirInfo = (DirectoryInfo)newSelected.Tag;
+            try
+            {
+                TreeNode newSelected = e.Node;
+                listView1.Items.Clear();
+                DirectoryInfo nodeDirInfo = (DirectoryInfo)newSelected.Tag;
             ListViewItem.ListViewSubItem[] subItems;
             ListViewItem item = null;
 
@@ -181,12 +205,12 @@ namespace MissionPlanner.Controls
                 listView1.Items.Add(item);
             }
 
-            try
-            {
                 listView1.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
             }
-            catch
+            catch (Exception ex)
             {
+                log.Error("Unable to read MAVFTP directory", ex);
+                toolStripStatusLabel1.Text = "Unable to read directory";
             }
         }
 
@@ -216,28 +240,27 @@ namespace MissionPlanner.Controls
                 _mavftp.kCmdRemoveDirectory(FullPath, new CancellationTokenSource());
             }
 
-            public async Task<DirectoryInfo[]> GetDirectories()
+            public Task<DirectoryInfo[]> GetDirectories()
             {
                 try
                 {
-                    // rerequest every time
-                    await Task.Run(() =>
+                    if (cache != null)
+                        return Task.FromResult(cache.Where(a => a.isDirectory && a.Name != "." && a.Name != "..")
+                            .Select(a => new DirectoryInfo(a.FullName, _mavftp)).ToArray());
+
+                    lock (_mavftp)
                     {
-                        lock (_mavftp)
-                        {
-                            cache = _mavftp.kCmdListDirectory(FullPath, new CancellationTokenSource());
-                        }
-                    }).ConfigureAwait(true);
-                    return cache.Where(a => a.isDirectory && a.Name != "." && a.Name != "..")
-                        .Select(a => new DirectoryInfo(a.FullName, _mavftp)).ToArray();
+                        cache = _mavftp.kCmdListDirectory(FullPath, new CancellationTokenSource());
+                    }
+                    return Task.FromResult(cache.Where(a => a.isDirectory && a.Name != "." && a.Name != "..")
+                        .Select(a => new DirectoryInfo(a.FullName, _mavftp)).ToArray());
 
                 }
                 catch (Exception e)
                 {
                     log.Error(e);
+                    throw;
                 }
-
-                return new DirectoryInfo[] { };
             }
 
             public async Task<IEnumerable<MAVFtp.FtpFileInfo>> GetFiles()
