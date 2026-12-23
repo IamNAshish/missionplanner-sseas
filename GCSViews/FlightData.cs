@@ -80,6 +80,7 @@ namespace MissionPlanner.GCSViews
         PictureBox _picjoystick; // 07june26_task1
         PictureBox _picPreFlightHealthCheck; // 07nov2026_preflightHealth
         PictureBox _picSignalStrength; // 30nov2026_signalIcon
+        System.Windows.Forms.Label lbl_ActiveVehicle_onMAP; // 21dec2026_ActiveVehOnMAP 
         System.Windows.Forms.Label lbl_ArmDisarm_onMAP; // 30nov2026_ArmIcon
         System.Windows.Forms.Label lbl_RFsts_onMAP; // 04dec2026_RFsts_onMAP
         System.Windows.Forms.Label lbl_SATsts_onMAP; // 04dec2026_SATsts_onMAP
@@ -633,8 +634,8 @@ namespace MissionPlanner.GCSViews
                         e.Value = $"Dist. travelled: {(distance / 1000):F2} km";
                     else
                         e.Value = $"Dist. travelled: {distance:F0} m";
+                    lbl_DistTravelled_onMAP.Text = e.Value.ToString(); //04dec2026_DistTravelled_onMAP
                 }
-                lbl_DistTravelled_onMAP.Text = e.Value.ToString(); //04dec2026_DistTravelled_onMAP
             };
             //lbl_DistTravelled_onMAP.DataBindings.Add(b); // 04dec2026_DistTravelled_onMAP
             lbl_distTraveled.DataBindings.Add(b);
@@ -652,17 +653,17 @@ namespace MissionPlanner.GCSViews
                         if (signalValue >= 80)
                             { 
                                 e.Value = "Signal: GOOD";
-                                //_picSignalStrength.BackColor = Color.LimeGreen; // 30nov2026_signalIcon // COMMENTED UNDER 16DEC2026_TransparentBG
+                            _picSignalStrength.Image = global::MissionPlanner.Properties.Resources.signal_strength_green; // 30nov2026_signalIcon
                         }
                         else if (signalValue < 80 && signalValue > 1)
                             { 
                                 e.Value = "Signal: FAIR";
-                            //_picSignalStrength.BackColor = Color.YellowGreen;// 30nov2026_signalIcon COMMENTED UNDER // 16DEC2026_TransparentBG
+                            _picSignalStrength.Image = global::MissionPlanner.Properties.Resources.signal_strength_yellow; // 30nov2026_signalIcon
                         }
                         else if (signalValue <= 1)
                             { 
                                 e.Value = "Signal: BAD";
-                                //_picSignalStrength.BackColor = Color.Gray;// 30nov2026_signalIcon // COMMENTED UNDER // 16DEC2026_TransparentBG
+                            _picSignalStrength.Image = global::MissionPlanner.Properties.Resources.signal_strength_Red; // 30nov2026_signalIcon
                         }                      
 
                     };
@@ -770,27 +771,28 @@ namespace MissionPlanner.GCSViews
 
             binding.Format += (s, e) =>
             {
-                if (e.Value != null)
+                if (e.Value == null) return;
+                bool armed = System.Convert.ToBoolean(e.Value);
+
+                e.Value = armed ? "ARMED" : "DISARMED";
+
+                lbl_ARM.ForeColor = armed ? Color.Black : Color.White;
+                lbl_ARM.BackColor = armed ? Color.LimeGreen : Color.Red; // 27june2026_task3
+
+                //safe check in case lbl_ArmDisarm_onMAP is created later
+                if (lbl_ArmDisarm_onMAP != null && !lbl_ArmDisarm_onMAP.IsDisposed) // 30nov2026_ArmIcon
                 {
-                    bool armed = System.Convert.ToBoolean(e.Value);
-
-                    e.Value = armed ? "ARMED" : "DISARMED";
-
-                    lbl_ARM.ForeColor = armed
-                        ? Color.Black //Color.LimeGreen
-                        : Color.White;//Color.Red;
-
-                    // 27june2026_task3
-                    lbl_ARM.BackColor = armed
-                        ? Color.LimeGreen
-                        : Color.Red;
-                    lbl_ArmDisarm_onMAP.BackColor = armed ? Color.LimeGreen : Color.Gray; // 30nov2026_ArmIcon
-
+                    lbl_ArmDisarm_onMAP.BackColor = armed ? Color.LimeGreen : Color.Gray;
+                }
+                else
+                {
+                    MessageBox.Show("lbl_ArmDisarm_onMAP is not created before it was bindded");
                 }
             };
 
             this.lbl_ARM.DataBindings.Add(binding);
             // 08may26_task1_5 end
+
 
             //09may26_task1
             this.tb_yaw.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bindingSourceHud, "yaw", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged,0, "0 deg"));
@@ -6421,6 +6423,10 @@ namespace MissionPlanner.GCSViews
                 clicked.Text = txt;
                 clicked.Tag = tag;
 
+                // The combo-box event may not fire when the selected item is unchanged.
+                // The gauge tab tag is already the vehicle selected by this swap.
+                UpdateActiveVehicleOnMapLabel(); // 21dec2026_ActiveVehicleOnMAP
+
                 // Swap positions or index
                 Debug.WriteLine(
                     $"Gauge={gauge.Text}, GaugeIndex={gaugeIndex}, Contains={tabControlactions.TabPages.Contains(gauge)}");
@@ -6477,6 +6483,34 @@ namespace MissionPlanner.GCSViews
 
         // 05june26_task3_v2 start
         // 05june26_task3 //v2
+        internal void UpdateActiveVehicleOnMapLabel() // 21dec2026_ActiveVehicleOnMAP
+        {
+            if (lbl_ActiveVehicle_onMAP == null || lbl_ActiveVehicle_onMAP.IsDisposed)
+                return;
+
+            var activePort = MainV2.comPort;
+            var activeMav = activePort?.MAV;
+            int activeSysid = tabGauges?.Tag is port_sysid selectedVehicle
+                ? selectedVehicle.sysid
+                : activePort != null && activePort.sysidcurrent > 0
+                ? activePort.sysidcurrent
+                : activeMav?.sysid ?? 0;
+
+            lbl_ActiveVehicle_onMAP.Text = activeSysid <= 0
+                ? "ACTIVE Vehicle:NA"
+                : $"ACTIVE Vehicle:SSC{activeSysid}";
+        }
+
+        internal void UpdateActiveVehicleOnMapLabel(int sysid) // 21dec2026_ActiveVehicleOnMAP
+        {
+            if (lbl_ActiveVehicle_onMAP == null || lbl_ActiveVehicle_onMAP.IsDisposed)
+                return;
+
+            lbl_ActiveVehicle_onMAP.Text = sysid > 0
+                ? $"ACTIVE Vehicle:SSC{sysid}"
+                : "ACTIVE Vehicle:NA";
+        }
+
         private int CalculateBestGaugeSize(Control parent, int gaugeCount)
         {
             int best = 150;
@@ -8253,6 +8287,29 @@ namespace MissionPlanner.GCSViews
             _picjoystick.BringToFront();
             toolTip1.SetToolTip(_picjoystick, "Joystick Setup");
 
+
+
+            // 21dec2026_ActiveVehOnMAP START
+            lbl_ActiveVehicle_onMAP = new System.Windows.Forms.Label
+            {
+                Name = "lbl_ActiveVehicle_onMAP",
+                Text = "ACTIVE Vehicle:NA",
+                AutoSize = false,
+                ForeColor = Color.Black,
+                BackColor = Color.Transparent,
+                Font = new Font("Arial", 10, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleRight,
+                //Padding = new Padding(6, 4),
+                //Cursor = Cursors.Hand                
+                Size = new Size(150, 22), // Wide enough for "SSC5"
+                Parent = gMapControl1
+            };
+            gMapControl1.Controls.Add(lbl_ActiveVehicle_onMAP);
+            lbl_ActiveVehicle_onMAP.BringToFront();
+            toolTip1.SetToolTip(lbl_ActiveVehicle_onMAP, "Active Vehicle");
+            UpdateActiveVehicleOnMapLabel();
+            // 21dec2026_ActiveVehOnMAP END 
+
             // 07nov2026_preflightHealth start 
             _picPreFlightHealthCheck = new PictureBox
             {
@@ -8326,7 +8383,7 @@ namespace MissionPlanner.GCSViews
             gMapControl1.Controls.Add(_picSignalStrength); // 16DEC2026_TransparentBG
             _picSignalStrength.BringToFront();
             toolTip1.SetToolTip(_picSignalStrength, "SignalStrength");
-            // 30nov2026_signalIcon END
+            // 30nov2026_signalIcon END            
 
             // 30nov2026_ArmIcon START
             lbl_ArmDisarm_onMAP = new System.Windows.Forms.Label
@@ -8626,6 +8683,14 @@ namespace MissionPlanner.GCSViews
                 _picjoystick.Location = new Point(x, top + gap);
                 top = _picjoystick.Bottom;
             }
+            // 21dec2026_ActiveVehOnMAP START
+            if (lbl_ActiveVehicle_onMAP != null && !lbl_ActiveVehicle_onMAP.IsDisposed)
+            {
+                lbl_ActiveVehicle_onMAP.Location = new Point(_picOfflineMaps.Right - lbl_ActiveVehicle_onMAP.Width, top + gap);
+                top = lbl_ActiveVehicle_onMAP.Bottom;
+            }
+            // 21dec2026_ActiveVehOnMAP END
+
             // 07nov2026_preflightHealth start
             if (_picPreFlightHealthCheck != null && !_picPreFlightHealthCheck.IsDisposed)
             {
@@ -8757,6 +8822,8 @@ namespace MissionPlanner.GCSViews
             }
             // 05dec2026_D2WP_onMAP END
             // 16DEC2026_MapLabelAllign END
+
+            
 
         }
 
@@ -10375,7 +10442,7 @@ namespace MissionPlanner.GCSViews
             //test start
             //txt_messagebox.Text = i.ToString();
             //i = i + 1;
-            //test end
+            //test end         
 
 
 
@@ -10750,7 +10817,7 @@ namespace MissionPlanner.GCSViews
             var firstPort = MainV2.Comports.FirstOrDefault(
             p => p.MAV.sysid == vehicles[0].sysid);
             string firstIpLastOctet = firstPort.IsNumber()? "("+GetVehicleIpLastOctet(firstPort)+")": null;
-            tabGauges.Text = $"CRAFT{vehicles[0].sysid}{firstIpLastOctet}";
+            tabGauges.Text = $"SSC{vehicles[0].sysid}{firstIpLastOctet}";
             // 18aug2026_task1_IP end
 
             tabGauges.Tag = vehicles[0];
@@ -10768,12 +10835,13 @@ namespace MissionPlanner.GCSViews
                 // 18aug2026_task1_IP start
                 var port = MainV2.Comports.FirstOrDefault(p => p.MAV.sysid == vehicles[i].sysid);
                 string ipLastOctet = port != null ? "("+GetVehicleIpLastOctet(port)+")": "NULL";
-                page.Text = $"CRAFT{vehicles[i].sysid} {ipLastOctet}";
+                page.Text = $"SSC{vehicles[i].sysid} {ipLastOctet}";
                 // 18aug2026_task1_IP end
 
                 page.Tag = vehicles[i];
 
                 tabControlactions.TabPages.Add(page);
+
             }
 
 
@@ -11110,19 +11178,19 @@ namespace MissionPlanner.GCSViews
 
         public void ActivateFlasherON() // we made this so to call it from joysticksetup.cs so when joystick enabled we call it
         {
-            isFlasherOnActive = false; // ensure it runs even if called on reset
+            //isFlasherOnActive = false; // ensure it runs even if called on reset
             btn_LED_ON_Click(this, EventArgs.Empty);
         }
 
         private void btn_LED_ON_Click(object sender, EventArgs e)
         {
             // ignore click if ON is already active
-            if (isFlasherOnActive) return;
+            //if (isFlasherOnActive) return;
 
-            RCsignalSEnder(8, 1100);
+            RCsignalSEnder(8, 1900);
 
-            isFlasherOnActive = true;
-            isFlasherOffActive = false;
+            //isFlasherOnActive = true;
+            //isFlasherOffActive = false;
 
             btn_LED_ON.BGGradBot = Color.Green;
             btn_LED_ON.BGGradTop = Color.Green;
@@ -11134,12 +11202,12 @@ namespace MissionPlanner.GCSViews
         private void btn_LED_OFF_Click(object sender, EventArgs e)
         {
             // ignore click if OFF is already active
-            if (isFlasherOffActive) return;
+            //if (isFlasherOffActive) return;
 
-            RCsignalSEnder(8, 1900);
+            RCsignalSEnder(8, 1100);
 
-            isFlasherOffActive = true;
-            isFlasherOnActive = false;
+            //isFlasherOffActive = true;
+            //isFlasherOnActive = false;
 
             btn_LED_OFF.BGGradBot = Color.Orange;
             btn_LED_OFF.BGGradTop = Color.Orange;
@@ -11386,8 +11454,8 @@ namespace MissionPlanner.GCSViews
             lblSATStatus.BackColor = SATbackColor;
             lblSATStatus.ForeColor = SATforeColor; //text undi ga
 
-            lblSATStatus.BackColor = SATbackColor; // 04dec2026_SATsts_onMAP
-            lblSATStatus.ForeColor = SATforeColor; // 04dec2026_SATsts_onMAP
+            lbl_SATsts_onMAP.BackColor = SATbackColor; // 04dec2026_SATsts_onMAP
+            lbl_SATsts_onMAP.ForeColor = SATforeColor; // 04dec2026_SATsts_onMAP
 
         }
 

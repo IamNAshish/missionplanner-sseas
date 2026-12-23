@@ -1198,6 +1198,10 @@
     <EmbeddedResource Remove="WebUI\style.css" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="Failover\SSC4.exe" />
+    <None Remove="Failover\SSC5.exe" />
+    <None Remove="Failover\SSC6.exe" />
+    <None Remove="Failover\SSC7.exe" />
     <None Remove="WebUI\app.java" />
     <None Remove="WebUI\app.js" />
     <None Remove="WebUI\index.html" />
@@ -1214,6 +1218,10 @@
     <Compile Include="SikRadio\RFDLib\Text.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Failover\SSC4.exe" />
+    <EmbeddedResource Include="Failover\SSC5.exe" />
+    <EmbeddedResource Include="Failover\SSC6.exe" />
+    <EmbeddedResource Include="Failover\SSC7.exe" />
     <EmbeddedResource Include="plugins\example23-switch.resx" />
   </ItemGroup>
   <ItemGroup>

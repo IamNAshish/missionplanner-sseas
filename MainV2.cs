@@ -48,7 +48,7 @@ using static MAVLink;
 using DroneCAN;
 using MissionPlanner.WebServer;
 using System.Speech.Synthesis; //01july2026_task1
-
+using System.Reflection; // 22dec2026_AutoVehicleSelection
 
 namespace MissionPlanner
 {
@@ -914,8 +914,8 @@ namespace MissionPlanner
 
                 titlebar = splash?.Text;
 
-                this.Text = "Saif Seas Planner V1.0_19Dec26_1735_mavFTP";
-                titlebar = "Saif Seas Planner V1.0_19Dec26_1735_mavFTP"; // for our version control
+                this.Text = "Saif Seas Planner V1.0_22Dec26_1650";
+                titlebar = "Saif Seas Planner V1.0_22Dec26_1650"; // for our version control
             }
 
             if (!MONO) // windows only
@@ -1719,7 +1719,70 @@ namespace MissionPlanner
                 log.Error(ex);
             }
         }
+        
+        private string ExtractEmbeddedExe(string exeFileName) // 22dec2026_AutoVehicleSelection
+        {
+            //update the namespace prefix to match project's default namespace and folder path
+            string resourceName = $"MissionPlanner.Failover.{exeFileName}";
+            string tempDir = Path.Combine(Path.GetTempPath(), "MP_Failover");
+            Directory.CreateDirectory(tempDir);
 
+            string tempExePath = Path.Combine(tempDir, exeFileName);
+
+            //only write the file if it doesnt exist yet (or overwrite if not currently running)
+            using (Stream resourceStream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
+            {
+                if (resourceStream == null)
+                {
+                    throw new FileNotFoundException($"Embedded resource not found: {resourceName}");
+                }
+
+                // if an older copy exists and isnt locked, overwrite it
+                using (FileStream fileStream = new FileStream(tempExePath, FileMode.Create, FileAccess.Write))
+                {
+                    resourceStream.CopyTo(fileStream);
+                }
+            }
+
+            return tempExePath;
+        }
+        private void StopFailoverProcess() // 22dec2026_AutoVehicleSelection
+        {
+            Process processToStop = failoverProcess;
+            failoverProcess = null;
+
+            try
+            {
+                if (processToStop != null)
+                {
+                    processToStop.OutputDataReceived -= FailoverOutputReceived;
+                    processToStop.ErrorDataReceived -= FailoverOutputReceived;
+
+                    if (!processToStop.HasExited)
+                    {
+                        // SSCx may launch a child worker. Kill the complete tree.
+                        using (var killer = Process.Start(new ProcessStartInfo
+                        {
+                            FileName = "taskkill.exe",
+                            Arguments = $"/PID {processToStop.Id} /T /F",
+                            UseShellExecute = false,
+                            CreateNoWindow = true,
+                            WindowStyle = ProcessWindowStyle.Hidden
+                        }))
+                        {
+                            killer?.WaitForExit(2000);
+                        }
+                    }
+
+                    processToStop.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log or ignore if the process already exited
+                Console.WriteLine("Error stopping failover process: " + ex.Message);
+            }
+        }
 
 
         public void doConnect(MAVLinkInterface comPort, string portname, string baud, bool getparams = true, bool showui = true)
@@ -1885,6 +1948,81 @@ namespace MissionPlanner
 
                         break;
                     }
+                case "SSC4": // 22dec2026_AutoVehicleSelection
+                case "SSC5":
+                case "SSC6":
+                case "SSC7":
+                    {
+                        string exeName = portname + ".exe"; // portname is sc4/5/6/7
+
+                        try
+                        {
+                            // Extract embedded resource to %TEMP%\MP_Failover\SSCx.exe
+                            string exePath = ExtractEmbeddedExe(exeName);
+
+                            failoverProcess = new Process();
+                            failoverProcess.StartInfo = new ProcessStartInfo
+                            {
+                                FileName = exePath,
+                                WorkingDirectory = Path.GetDirectoryName(exePath),
+                                UseShellExecute = false,
+                                CreateNoWindow = true,
+                                WindowStyle = ProcessWindowStyle.Hidden,
+                                RedirectStandardOutput = true,
+                                RedirectStandardError = true
+                            };
+
+                            failoverProcess.OutputDataReceived += FailoverOutputReceived;
+                            failoverProcess.ErrorDataReceived += FailoverOutputReceived;
+
+                            failoverUdpPort = null;
+                            failoverPortReceived.Reset();
+
+                            failoverProcess.Start();
+                            failoverProcess.BeginOutputReadLine();
+                            failoverProcess.BeginErrorReadLine();
+
+                            failoverPortReceived.Wait(TimeSpan.FromSeconds(5));
+
+                            if (string.IsNullOrEmpty(failoverUdpPort))
+                            {
+                                MessageBox.Show("Unable to identify the failover application's UDP port from its output.");
+                                return;
+                            }
+
+                            DialogResult result = MessageBox.Show(
+                                $"Failover application ({exeName}) started successfully.\n\n" +
+                                $"Do you want to connect Mission Planner to its UDP port: {failoverUdpPort}?",
+                                $"MAVLink Failover - {exeName}",
+                                MessageBoxButtons.YesNo,
+                                MessageBoxIcon.Question);
+
+                            if (result == DialogResult.Yes)
+                            {
+                                portname = failoverUdpPort;
+                                comPort.BaseStream = new UdpSerial
+                                {
+                                    Port = portname,
+                                    SkipPortInput = true
+                                };
+                                _connectionControl.CMB_serialport.Text = "UDP";
+                            }
+                            else
+                            {
+                                return;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Failed to start {exeName}:\n{ex.Message}");
+                            return;
+                        }
+                        break;
+                    }
+
+
+
+
                 //case "via FileT": //run with terminal
                 //    {
                 //        using (OpenFileDialog ofd = new OpenFileDialog())
@@ -1942,6 +2080,7 @@ namespace MissionPlanner
                     }
                     break;
             }
+
 
             // Tell the connection UI that we are now connected.
             this.BeginInvokeIfRequired(() =>
@@ -2294,9 +2433,14 @@ namespace MissionPlanner
 
         private void MenuConnect_Click(object sender, EventArgs e)
         {
+            //stop SSC4.exe etc failover process even when its UDP connection has
+            // already closed and BaseStream.IsOpen is false.
+            StopFailoverProcess(); // 22dec2026_AutoVehicleSelection
+
             if (comPort.BaseStream.IsOpen) //03june26_task1a 
             {
                 doDisconnect(comPort);
+
             }
             else
             {

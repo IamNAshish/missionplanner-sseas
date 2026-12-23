@@ -1929,9 +1929,39 @@ namespace MissionPlanner.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap signal_strength_green {
+            get {
+                object obj = ResourceManager.GetObject("signal_strength_green", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap signal_strength_icon {
             get {
                 object obj = ResourceManager.GetObject("signal_strength_icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap signal_strength_Red {
+            get {
+                object obj = ResourceManager.GetObject("signal_strength_Red", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap signal_strength_yellow {
+            get {
+                object obj = ResourceManager.GetObject("signal_strength_yellow", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

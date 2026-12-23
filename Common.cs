@@ -4,6 +4,7 @@ using GMap.NET.WindowsForms.Markers;
 using log4net;
 using MissionPlanner.ArduPilot;
 using MissionPlanner.Comms;
+using MissionPlanner.GCSViews; // 21dec2026_ActiveVehicleOnMAP
 using MissionPlanner.Maps;
 using MissionPlanner.Utilities;
 using System;
@@ -53,7 +54,8 @@ namespace MissionPlanner
                         var speedProperty = mav.cs.GetType().GetProperty("customfield" + customFieldIndex);
                         var speedValue = speedProperty?.GetValue(mav.cs, null);
                         if (speedValue != null)
-                            return Convert.ToSingle(speedValue);
+                            //return Convert.ToSingle(speedValue);
+                            return (float)Math.Round(Convert.ToDouble(speedValue), 2);
                         break;
                     }
 
@@ -64,7 +66,8 @@ namespace MissionPlanner
             {
             }
 
-            return Convert.ToSingle(mav.cs.groundspeed);
+            //return Convert.ToSingle(mav.cs.groundspeed);
+            return (float)Math.Round(Convert.ToDouble(mav.cs.groundspeed), 2);
         }
 
         public static GMapMarker getMAVMarker(MAVState MAV, GMapOverlay overlay = null)
@@ -150,6 +153,8 @@ namespace MissionPlanner
                         itemb.FlightMode = MAV.cs.mode.ToString().ToUpper(); // 26oct2026_modeOnMap
                         itemb.Speed = GetVehicleSpeed(MAV); // 07dec2026_speedOnMap
                         itemb.IsActive = MAV == MainV2.comPort?.MAV;
+                        if (itemb.IsActive)  // 21dec2026_ActiveVehicleOnMAP
+                            FlightData.instance?.UpdateActiveVehicleOnMapLabel(itemb.Sysid);
                         return null;
                     }
                     // 22july2026_colorBoatsFlightData end

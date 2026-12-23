@@ -17,12 +17,18 @@ namespace MissionPlanner.Controls
             InitializeComponent();
 
             CMB_serialport.Items.AddRange(SerialPort.GetPortNames());
-            CMB_serialport.Items.Add("TCP");
+            CMB_serialport.Items.Add("SSC4"); // 22dec2026_autoVehicleSelection
+            CMB_serialport.Items.Add("SSC5"); // 22dec2026_autoVehicleSelection
+            CMB_serialport.Items.Add("SSC6"); // 22dec2026_autoVehicleSelection
+            CMB_serialport.Items.Add("SSC7"); // 22dec2026_autoVehicleSelection
+            // commented under 22dec2026_autoVehicleSelection START
+            //CMB_serialport.Items.Add("TCP");
             CMB_serialport.Items.Add("UDP");
             CMB_serialport.Items.Add("UDPCl");
-            CMB_serialport.Items.Add("WS");
-            CMB_serialport.Items.Add("via File"); // 12nov2026_mavfailoverSerial
+            //CMB_serialport.Items.Add("WS");
+            //CMB_serialport.Items.Add("via File"); // 12nov2026_mavfailoverSerial
             //CMB_serialport.Items.Add("via FileT"); //test
+            // commented under 22dec2026_autoVehicleSelection END
             ThemeManager.ApplyThemeTo(this);
 
             MissionPlanner.Utilities.Tracking.AddPage(this.GetType().ToString(), this.Text);

@@ -153,7 +153,7 @@ namespace MissionPlanner.Maps
             //commented under 26oct2026_modeOnMap string vehicleLabel = IpLastOctet != null ? $"\n{Sysid}({IpLastOctet})" : $"\n{Sysid}";// 18aug2026_task1_IP
 
 
-            string vehicleLabel = $"\n{Sysid}\n{FlightMode}\nSPD:{Speed} kn";
+            string vehicleLabel = $"\n{Sysid}\n{FlightMode}\n{Speed}kn";
                 //IpLastOctet.IsNumber()   // 26oct2026_modeOnMap
                 //? $"\n{Sysid}({IpLastOctet})\n{FlightMode}\nSPD: {Speed:0.0} kn"
                 //: $"\n{Sysid}\n{FlightMode}\nSPD: " + 

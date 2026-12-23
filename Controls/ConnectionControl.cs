@@ -178,6 +178,7 @@ namespace MissionPlanner.Controls
                     MainV2.comPort = port;
                     MainV2.comPort.sysidcurrent = temp.sysid;
                     MainV2.comPort.compidcurrent = temp.compid;
+                    FlightData.instance?.UpdateActiveVehicleOnMapLabel(); // 21dec2026_ActiveVehicleOnMAP
 
                     if (MainV2.comPort.MAV.param.TotalReceived < MainV2.comPort.MAV.param.TotalReported && 
                         /*MainV2.comPort.MAV.compid == (byte)MAVLink.MAV_COMPONENT.MAV_COMP_ID_AUTOPILOT1 && */
