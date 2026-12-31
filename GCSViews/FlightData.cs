@@ -413,6 +413,73 @@ namespace MissionPlanner.GCSViews
         private bool isCh7LowActive = false; // 18dec2026_ch7BGcolor
         private bool isCh7HighActive = false; // 18dec2026_ch7BGcolor
 
+        private sealed class VehicleButtonState // 28dec2026_RetainBtnCol
+        {
+            public bool FlasherOn;
+            public bool Ch7Low;
+            public bool FlasherInitialized;
+            public bool Ch7Initialized;
+        }
+
+        private static readonly Dictionary<int, VehicleButtonState> vehicleButtonStates =
+            new Dictionary<int, VehicleButtonState>(); // 28dec2026_RetainBtnCol
+
+        private int ActiveButtonVehicleId => tabGauges?.Tag is port_sysid vehicle
+            ? vehicle.sysid : MainV2.comPort?.MAV?.sysid ?? 0; // 28dec2026_RetainBtnCol
+
+        private VehicleButtonState GetActiveButtonState() // 28dec2026_RetainBtnCol
+        {
+            int sysid = ActiveButtonVehicleId;
+            if (!vehicleButtonStates.TryGetValue(sysid, out var state))
+            {
+                state = new VehicleButtonState();
+                vehicleButtonStates[sysid] = state;
+            }
+            return state;
+        }
+
+        private void ApplyActiveButtonState() // 28dec2026_RetainBtnCol
+        {
+            var state = GetActiveButtonState();
+            if (!state.FlasherInitialized)
+            {
+                SetButtonColor(btn_LED_ON, Color.FromArgb(0, 174, 239));//defaultBtnColor
+                SetButtonColor(btn_LED_OFF, Color.FromArgb(0, 174, 239));
+            }
+            else
+            {
+                SetButtonColor(btn_LED_ON, state.FlasherOn ? Color.Green : Color.FromArgb(0, 174, 239));
+                SetButtonColor(btn_LED_OFF, state.FlasherOn ? Color.FromArgb(0, 174, 239) : Color.Orange);
+            }
+
+            if (!state.Ch7Initialized)
+            {
+                SetButtonColor(btnCH7_low, Color.FromArgb(0, 174, 239));
+                SetButtonColor(btnCH7_high, Color.FromArgb(0, 174, 239));
+            }
+            else
+            {
+                isCh7LowActive = state.Ch7Low;
+                isCh7HighActive = !state.Ch7Low;
+                SetButtonColor(btnCH7_low, state.Ch7Low ? Color.Green : Color.FromArgb(0, 174, 239));
+                SetButtonColor(btnCH7_high, state.Ch7Low ? Color.FromArgb(0, 174, 239) : Color.Orange);
+            }
+        }
+
+        private static void SetButtonColor(MyButton button, Color color) // 28dec2026_RetainBtnCol
+        {
+            button.BGGradBot = color;
+            button.BGGradTop = color;
+        }
+
+        protected override void OnVisibleChanged(EventArgs e) // 28dec2026_RetainBtnCol
+        {
+            base.OnVisibleChanged(e);
+
+            if (Visible && IsHandleCreated && !IsDisposed)
+                ApplyActiveButtonState();
+        }
+
         public FlightData()
         {
             log.Info("Ctor Start");
@@ -631,9 +698,9 @@ namespace MissionPlanner.GCSViews
                     double distance = System.Convert.ToDouble(e.Value);
 
                     if (distance >= 1000)
-                        e.Value = $"Dist. travelled: {(distance / 1000):F2} km";
+                        e.Value = $"Dist.Sailed: {(distance / 1000):F2}kms";
                     else
-                        e.Value = $"Dist. travelled: {distance:F0} m";
+                        e.Value = $"Dist.Sailed: {distance:F0} m";
                     lbl_DistTravelled_onMAP.Text = e.Value.ToString(); //04dec2026_DistTravelled_onMAP
                 }
             };
@@ -1015,7 +1082,7 @@ namespace MissionPlanner.GCSViews
             this.G_fuel.DoubleClick += G_fuel_DoubleClick;
 
 
-            defaultBtnColor = btnCH7_high.BGGradBot; // 18dec2026_ch7
+            defaultBtnColor = BUT_ARM.BGGradBot; // 18dec2026_ch7
         }
 
         
@@ -1048,6 +1115,7 @@ namespace MissionPlanner.GCSViews
         public void Activate()
         {
             log.Info("Activate Called");
+            ApplyActiveButtonState();
 
             OnResize(EventArgs.Empty);
 
@@ -6345,7 +6413,7 @@ namespace MissionPlanner.GCSViews
 
         private bool _changingVehicleTab = false; // 20july2026_vehicletabs
         private void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
-        {
+        {      
             if (tabControlactions.SelectedTab == tabStatus)
             {
                 tabControlactions.Visible = false;
@@ -6469,6 +6537,7 @@ namespace MissionPlanner.GCSViews
                 VehicleSwitchInProgress = true;
                 MainV2._connectionControl.SelectVehicle((port_sysid)gauge.Tag);
                 VehicleSwitchInProgress = false;
+                ApplyActiveButtonState();
                 //_ignoreVehicleTabRefresh = false;
                 ///
 
@@ -8450,7 +8519,7 @@ namespace MissionPlanner.GCSViews
             lbl_DistTravelled_onMAP = new System.Windows.Forms.Label
             {
                 Name = "lbl_DistTravelled_onMAP",
-                Text = "Dist. Travelled: ",
+                Text = "Dist.Sailed: ",
                 AutoSize = true,
                 ForeColor = Color.White,
                 Font = new Font("Arial", 8, FontStyle.Bold),
@@ -10141,7 +10210,7 @@ namespace MissionPlanner.GCSViews
             int mav_G_engineTemp_custom_number = 0;
             int mav_G_waterflow_custom_number = 0;
             int mav_G_waterflowTemp_custom_number = 0;
-            int mav_G_fuel_custom_number = 0;
+            int mav_G_fuel_custom_number = 0; 
             int mav_lbl_LeakSts_custom_number = 0;
             int mav_lbl_SENS_custom_number = 0; // 09dec2026_MAV_SENS
             int mav_lbl_EngineSts_custom_number = 0;
@@ -10184,19 +10253,64 @@ namespace MissionPlanner.GCSViews
                         ///test
                         try
                         {
+                            //if (name == "MAV_BATP")
+                            //{
+                            //    mav_batp_custom_number = n;
+                            //    this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_batp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
+                            //    //commented under 27nov2026_RestrictGauge2Max START
+                            //    //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
+                            //    //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
+                            //    //commented under 27nov2026_RestrictGauge2Max END  
+                            //    AddClampedGaugeBindings(this.G_batp, "customfield" + mav_batp_custom_number,
+                            //        this.G_batp.MinValue, this.G_batp.MaxValue); // 27nov2026_RestrictGauge2Max
+
+
+                            //}
                             if (name == "MAV_BATP")
                             {
                                 mav_batp_custom_number = n;
-                                this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_batp_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0.0"));
+
+                                var batpBinding = new System.Windows.Forms.Binding(
+                                    "CapText",this.bindingSourceHud,
+                                    "customfield" + mav_batp_custom_number,true,
+                                    System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged,"");
+
+                                batpBinding.Format += (s, e) =>
+                                {
+                                    if (e.Value != null && double.TryParse(
+                                        e.Value.ToString(),
+                                        System.Globalization.NumberStyles.Any,
+                                        System.Globalization.CultureInfo.InvariantCulture,
+                                        out double batValue))
+                                    {                                        
+                                        e.Value = batValue.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+                                        if (batValue < 30.0)
+                                        {
+                                            this.G_batp.CapColor = System.Drawing.Color.Red;
+                                        }
+                                        else if (batValue <= 70.0)
+                                        {
+                                            this.G_batp.CapColor = System.Drawing.Color.Orange; // Change to Color.Yellow if preferred
+                                        }
+                                        else
+                                        {
+                                            this.G_batp.CapColor = System.Drawing.Color.Lime;
+                                        }
+                                    }
+                                };
+
+                                this.G_batp.DataBindings.Add(batpBinding);
+
                                 //commented under 27nov2026_RestrictGauge2Max START
                                 //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
                                 //this.G_batp.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_batp_custom_number, true));//bindingSourceGaugesTab
                                 //commented under 27nov2026_RestrictGauge2Max END  
                                 AddClampedGaugeBindings(this.G_batp, "customfield" + mav_batp_custom_number,
                                     this.G_batp.MinValue, this.G_batp.MaxValue); // 27nov2026_RestrictGauge2Max
-
-
                             }
+
+
                             else if (name == "MAV_GSPD") //gspeed
                             {
                                 mav_Gspeed_custom_number = n;
@@ -10232,17 +10346,17 @@ namespace MissionPlanner.GCSViews
                             }
                             //else if (name == "MAV_WF")//water flow // REMOVED
                             //{
-                                //mav_G_waterflow_custom_number = n;
-                                //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_waterflow_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
-                                // 10sep2026_cmt start
-                                //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflow_custom_number, true));//bindingSourceGaugesTab
-                                //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflow_custom_number, true));//bindingSourceGaugesTab
-                                //10sep2026_cmt end
+                            //mav_G_waterflow_custom_number = n;
+                            //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("CapText", this.bindingSourceHud, "customfield" + mav_G_waterflow_custom_number, true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged, "", "0"));
+                            // 10sep2026_cmt start
+                            //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("Value0", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflow_custom_number, true));//bindingSourceGaugesTab
+                            //this.G_waterflow.DataBindings.Add(new System.Windows.Forms.Binding("Value1", this.bindingSourceGaugesTab, "customfield" + mav_G_waterflow_custom_number, true));//bindingSourceGaugesTab
+                            //10sep2026_cmt end
                             //}
                             else if (name == "MAV_FUEL")//fuel
                             {
                                 mav_G_fuel_custom_number = n;
-                                
+
                                 // 09dec2026_gfuelCaps start
                                 var fuelBinding = new System.Windows.Forms.Binding("CapText",this.bindingSourceHud,
                                     "customfield" + mav_G_fuel_custom_number,true,
@@ -10252,7 +10366,15 @@ namespace MissionPlanner.GCSViews
                                 {
                                     if (e.Value != null && double.TryParse(e.Value.ToString(), out double value))
                                     {
-                                        e.Value = (value / 10.0).ToString("0.0");
+                                        double fuelValue = value / 10.0;
+                                        string formattedText = fuelValue.ToString("0.0");
+
+                                        if (fuelValue < 2.0)
+                                        {
+                                            formattedText += "®"; //30dec2026_FuelRes
+                                        }
+
+                                        e.Value = formattedText;
                                     }
                                 };
 
@@ -10436,7 +10558,7 @@ namespace MissionPlanner.GCSViews
         }
 
         int i = 0;
-        private void timer_gauge_Tick(object sender, EventArgs e)
+        private void timer_gauge_Tick(object sender, EventArgs e) //we dont need this so diabled timer
         {//02june26_task2 change captext color based on value
 
             //test start
@@ -10444,11 +10566,9 @@ namespace MissionPlanner.GCSViews
             //i = i + 1;
             //test end         
 
-
-
-
-            float batp = 0;
+            float batp = -1; //as theese val will never be -1           
            
+            if (batp<0)
             switch (mav_batp_custom_number) 
             {
                 case 0:
@@ -10470,7 +10590,7 @@ namespace MissionPlanner.GCSViews
                 case 8:
                     batp = MainV2.comPort.MAV.cs.customfield8; break;
             }
-            //batp = G_batp_captext; //simpler if worked 
+            //batp = mav_batp_custom_number; //simpler if worked 
 
             if (batp < 30)
             {
@@ -10815,12 +10935,14 @@ namespace MissionPlanner.GCSViews
             //tabGauges.Text = "CRAFT"+vehicles[0].sysid.ToString(); // commented under 18aug2026_task1_IP
             // 18aug2026_task1_IP start
             var firstPort = MainV2.Comports.FirstOrDefault(
-            p => p.MAV.sysid == vehicles[0].sysid);
-            string firstIpLastOctet = firstPort.IsNumber()? "("+GetVehicleIpLastOctet(firstPort)+")": null;
+            p => p?.MAV != null && p.MAV.sysid == vehicles[0].sysid);
+            string firstIpLastOctet = firstPort != null && firstPort.IsNumber()
+                ? "(" + GetVehicleIpLastOctet(firstPort) + ")" : null;
             tabGauges.Text = $"SSC{vehicles[0].sysid}{firstIpLastOctet}";
             // 18aug2026_task1_IP end
 
             tabGauges.Tag = vehicles[0];
+            ApplyActiveButtonState();
 
             port_sysid current =(port_sysid)MainV2._connectionControl.cmb_sysid.SelectedItem;
 
@@ -10833,7 +10955,7 @@ namespace MissionPlanner.GCSViews
                 //page.Text = "CRAFT" + vehicles[i].sysid.ToString(); //commented under 18aug2026_task1_IP
                 
                 // 18aug2026_task1_IP start
-                var port = MainV2.Comports.FirstOrDefault(p => p.MAV.sysid == vehicles[i].sysid);
+                var port = MainV2.Comports.FirstOrDefault(p => p?.MAV != null && p.MAV.sysid == vehicles[i].sysid);
                 string ipLastOctet = port != null ? "("+GetVehicleIpLastOctet(port)+")": "NULL";
                 page.Text = $"SSC{vehicles[i].sysid} {ipLastOctet}";
                 // 18aug2026_task1_IP end
@@ -11189,6 +11311,9 @@ namespace MissionPlanner.GCSViews
 
             RCsignalSEnder(8, 1900);
 
+            GetActiveButtonState().FlasherOn = true;
+            GetActiveButtonState().FlasherInitialized = true;
+
             //isFlasherOnActive = true;
             //isFlasherOffActive = false;
 
@@ -11206,11 +11331,14 @@ namespace MissionPlanner.GCSViews
 
             RCsignalSEnder(8, 1100);
 
+            GetActiveButtonState().FlasherOn = false;
+            GetActiveButtonState().FlasherInitialized = true;
+
             //isFlasherOffActive = true;
             //isFlasherOnActive = false;
 
-            btn_LED_OFF.BGGradBot = Color.Orange;
-            btn_LED_OFF.BGGradTop = Color.Orange;
+            btn_LED_OFF.BGGradBot = Color.Gray;
+            btn_LED_OFF.BGGradTop = Color.Gray;
 
             btn_LED_ON.BGGradBot = Color.FromArgb(0, 174, 239);
             btn_LED_ON.BGGradTop = Color.FromArgb(0, 174, 239);
@@ -11356,6 +11484,9 @@ namespace MissionPlanner.GCSViews
 
             RCsignalSEnder(7, 1000);
 
+            GetActiveButtonState().Ch7Low = true;
+            GetActiveButtonState().Ch7Initialized = true;
+
             isCh7LowActive = true;
             isCh7HighActive = false;
 
@@ -11382,6 +11513,9 @@ namespace MissionPlanner.GCSViews
             if (isCh7HighActive) return;
 
             RCsignalSEnder(7, 2000);
+
+            GetActiveButtonState().Ch7Low = false;
+            GetActiveButtonState().Ch7Initialized = true;
 
             isCh7HighActive = true;
             isCh7LowActive = false;
@@ -11424,8 +11558,13 @@ namespace MissionPlanner.GCSViews
 
         
 
-        public void UpdateFailoverStatus(bool rfAlive, bool rfActive,
-    bool satAlive, bool satActive) // 12nov2026_mavfailoverSerial
+        private bool failoverRfAlive;
+        private bool failoverRfActive;
+        private bool failoverSatAlive;
+        private bool failoverSatActive;
+
+        public void UpdateFailoverStatus(bool? rfAlive, bool? rfActive,
+    bool? satAlive, bool? satActive) // 12nov2026_mavfailoverSerial
         {
             if (InvokeRequired)
             {
@@ -11434,9 +11573,14 @@ namespace MissionPlanner.GCSViews
                 return;
             }
 
-            string RFstatusText = (rfActive || rfAlive) ? "RF UP" : "RF DOWN";
-            Color RFbackColor = rfActive ? Color.Yellow : Color.Gray;
-            Color RFforeColor = rfActive ? Color.Black : (rfAlive ? Color.LimeGreen : Color.White);
+            if (rfAlive.HasValue) failoverRfAlive = rfAlive.Value;
+            if (rfActive.HasValue) failoverRfActive = rfActive.Value;
+            if (satAlive.HasValue) failoverSatAlive = satAlive.Value;
+            if (satActive.HasValue) failoverSatActive = satActive.Value;
+
+            string RFstatusText = (failoverRfActive || failoverRfAlive) ? "RF UP" : "RF DOWN";
+            Color RFbackColor = failoverRfActive ? Color.Yellow : Color.Gray;
+            Color RFforeColor = failoverRfActive ? Color.Black : (failoverRfAlive ? Color.LimeGreen : Color.White);
 
             lblRFStatus.Text = RFstatusText;
             lblRFStatus.BackColor = RFbackColor;
@@ -11446,9 +11590,9 @@ namespace MissionPlanner.GCSViews
             lbl_RFsts_onMAP.ForeColor = RFforeColor; // 04dec2026_RFsts_onMAP
 
 
-            string SATstatusText = (satActive || satAlive) ? "SATCOM UP" : "SATCOM DOWN";
-            Color SATbackColor = satActive ? Color.Yellow : Color.Gray;
-            Color SATforeColor = satActive ? Color.Black : (satAlive ? Color.LimeGreen : Color.White);
+            string SATstatusText = (failoverSatActive || failoverSatAlive) ? "SATCOM UP" : "SATCOM DOWN";
+            Color SATbackColor = failoverSatActive ? Color.Yellow : Color.Gray;
+            Color SATforeColor = failoverSatActive ? Color.Black : (failoverSatAlive ? Color.LimeGreen : Color.White);
 
             lblSATStatus.Text = SATstatusText;
             lblSATStatus.BackColor = SATbackColor;

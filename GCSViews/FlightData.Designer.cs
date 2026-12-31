@@ -101,7 +101,6 @@ namespace MissionPlanner.GCSViews
             this.tabGauges = new System.Windows.Forms.TabPage();
             this.Galt2 = new AGaugeApp.AGauge();
             this.bindingSourceGaugesTab = new System.Windows.Forms.BindingSource(this.components);
-            this.G_SATCOM_curr = new AGaugeApp.AGauge();
             this.tableLayoutPanel_gaugeData = new System.Windows.Forms.TableLayoutPanel();
             this.btnCH7_high = new MissionPlanner.Controls.MyButton();
             this.btn_LED_ON = new MissionPlanner.Controls.MyButton();
@@ -125,15 +124,16 @@ namespace MissionPlanner.GCSViews
             this.CMB_modes = new System.Windows.Forms.ComboBox();
             this.BUT_setmode = new MissionPlanner.Controls.MyButton();
             this.lbl_ARM = new System.Windows.Forms.Label();
-            this.G_fuel = new AGaugeApp.AGauge();
-            this.G_waterflowTemp = new AGaugeApp.AGauge();
-            this.G_silencerTemp = new AGaugeApp.AGauge();
             this.G_engineTemp = new AGaugeApp.AGauge();
-            this.G_RPM = new AGaugeApp.AGauge();
-            this.Gheading = new MissionPlanner.Controls.HSI();
-            this.Galt = new AGaugeApp.AGauge();
             this.Gspeed = new AGaugeApp.AGauge();
             this.G_batp = new AGaugeApp.AGauge();
+            this.G_waterflowTemp = new AGaugeApp.AGauge();
+            this.G_silencerTemp = new AGaugeApp.AGauge();
+            this.G_RPM = new AGaugeApp.AGauge();
+            this.G_SATCOM_curr = new AGaugeApp.AGauge();
+            this.Gheading = new MissionPlanner.Controls.HSI();
+            this.Galt = new AGaugeApp.AGauge();
+            this.G_fuel = new AGaugeApp.AGauge();
             this.tabActions = new System.Windows.Forms.TabPage();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.BUT_SendMSG = new MissionPlanner.Controls.MyButton();
@@ -1114,17 +1114,17 @@ namespace MissionPlanner.GCSViews
             // 
             resources.ApplyResources(this.tabGauges, "tabGauges");
             this.tabGauges.Controls.Add(this.Galt2);
-            this.tabGauges.Controls.Add(this.G_SATCOM_curr);
             this.tabGauges.Controls.Add(this.tableLayoutPanel_gaugeData);
-            this.tabGauges.Controls.Add(this.G_fuel);
-            this.tabGauges.Controls.Add(this.G_waterflowTemp);
-            this.tabGauges.Controls.Add(this.G_silencerTemp);
             this.tabGauges.Controls.Add(this.G_engineTemp);
-            this.tabGauges.Controls.Add(this.G_RPM);
-            this.tabGauges.Controls.Add(this.Gheading);
-            this.tabGauges.Controls.Add(this.Galt);
             this.tabGauges.Controls.Add(this.Gspeed);
             this.tabGauges.Controls.Add(this.G_batp);
+            this.tabGauges.Controls.Add(this.G_waterflowTemp);
+            this.tabGauges.Controls.Add(this.G_silencerTemp);
+            this.tabGauges.Controls.Add(this.G_RPM);
+            this.tabGauges.Controls.Add(this.G_SATCOM_curr);
+            this.tabGauges.Controls.Add(this.Gheading);
+            this.tabGauges.Controls.Add(this.Galt);
+            this.tabGauges.Controls.Add(this.G_fuel);
             this.tabGauges.Name = "tabGauges";
             this.tabGauges.UseVisualStyleBackColor = true;
             this.tabGauges.DoubleClick += new System.EventHandler(this.tabGauges_DoubleClick);
@@ -1285,156 +1285,6 @@ namespace MissionPlanner.GCSViews
             // bindingSourceGaugesTab
             // 
             this.bindingSourceGaugesTab.DataSource = typeof(MissionPlanner.CurrentState);
-            // 
-            // G_SATCOM_curr
-            // 
-            this.G_SATCOM_curr.BackColor = System.Drawing.Color.Black;
-            resources.ApplyResources(this.G_SATCOM_curr, "G_SATCOM_curr");
-            this.G_SATCOM_curr.BaseArcColor = System.Drawing.Color.Transparent;
-            this.G_SATCOM_curr.BaseArcRadius = 70;
-            this.G_SATCOM_curr.BaseArcStart = 135;
-            this.G_SATCOM_curr.BaseArcSweep = 270;
-            this.G_SATCOM_curr.BaseArcWidth = 2;
-            this.G_SATCOM_curr.Cap_Idx = ((byte)(1));
-            this.G_SATCOM_curr.CapColor = System.Drawing.Color.Lime;
-            this.G_SATCOM_curr.CapColors = new System.Drawing.Color[] {
-        System.Drawing.Color.White,
-        System.Drawing.Color.Lime,
-        System.Drawing.Color.Gray,
-        System.Drawing.Color.Black,
-        System.Drawing.Color.Black};
-            this.G_SATCOM_curr.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.G_SATCOM_curr.CapPosition = new System.Drawing.Point(74, 45);
-            this.G_SATCOM_curr.CapsFonts = new System.Drawing.Font[] {
-        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
-            this.G_SATCOM_curr.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(60, 85),
-        new System.Drawing.Point(74, 45),
-        new System.Drawing.Point(67, 96),
-        new System.Drawing.Point(10, 10),
-        new System.Drawing.Point(10, 10)};
-            this.G_SATCOM_curr.CapsText = new string[] {
-        "Current",
-        "0",
-        "(A)",
-        "",
-        ""};
-            this.G_SATCOM_curr.CapText = "0";
-            this.G_SATCOM_curr.Center = new System.Drawing.Point(75, 75);
-            this.G_SATCOM_curr.MaxValue = 15F;
-            this.G_SATCOM_curr.MinValue = 0F;
-            this.G_SATCOM_curr.Name = "G_SATCOM_curr";
-            this.G_SATCOM_curr.Need_Idx = ((byte)(3));
-            this.G_SATCOM_curr.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
-            this.G_SATCOM_curr.NeedleColor2 = System.Drawing.Color.Brown;
-            this.G_SATCOM_curr.NeedleEnabled = false;
-            this.G_SATCOM_curr.NeedleRadius = 70;
-            this.G_SATCOM_curr.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
-        AGaugeApp.AGauge.NeedleColorEnum.Gray,
-        AGaugeApp.AGauge.NeedleColorEnum.Red,
-        AGaugeApp.AGauge.NeedleColorEnum.Blue,
-        AGaugeApp.AGauge.NeedleColorEnum.Gray};
-            this.G_SATCOM_curr.NeedlesColor2 = new System.Drawing.Color[] {
-        System.Drawing.Color.White,
-        System.Drawing.Color.White,
-        System.Drawing.Color.White,
-        System.Drawing.Color.Brown};
-            this.G_SATCOM_curr.NeedlesEnabled = new bool[] {
-        true,
-        true,
-        false,
-        false};
-            this.G_SATCOM_curr.NeedlesRadius = new int[] {
-        50,
-        50,
-        70,
-        70};
-            this.G_SATCOM_curr.NeedlesType = new int[] {
-        0,
-        0,
-        0,
-        0};
-            this.G_SATCOM_curr.NeedlesWidth = new int[] {
-        2,
-        1,
-        2,
-        2};
-            this.G_SATCOM_curr.NeedleType = 0;
-            this.G_SATCOM_curr.NeedleWidth = 2;
-            this.G_SATCOM_curr.Range_Idx = ((byte)(2));
-            this.G_SATCOM_curr.RangeColor = System.Drawing.Color.Red;
-            this.G_SATCOM_curr.RangeEnabled = false;
-            this.G_SATCOM_curr.RangeEndValue = 60F;
-            this.G_SATCOM_curr.RangeInnerRadius = 55;
-            this.G_SATCOM_curr.RangeOuterRadius = 60;
-            this.G_SATCOM_curr.RangesColor = new System.Drawing.Color[] {
-        System.Drawing.Color.LightGreen,
-        System.Drawing.Color.Orange,
-        System.Drawing.Color.Red,
-        System.Drawing.SystemColors.Control,
-        System.Drawing.SystemColors.Control};
-            this.G_SATCOM_curr.RangesEnabled = new bool[] {
-        false,
-        false,
-        false,
-        false,
-        false};
-            this.G_SATCOM_curr.RangesEndValue = new float[] {
-        40F,
-        55F,
-        60F,
-        0F,
-        0F};
-            this.G_SATCOM_curr.RangesInnerRadius = new int[] {
-        55,
-        55,
-        55,
-        70,
-        70};
-            this.G_SATCOM_curr.RangesOuterRadius = new int[] {
-        60,
-        60,
-        60,
-        60,
-        60};
-            this.G_SATCOM_curr.RangesStartValue = new float[] {
-        0F,
-        40F,
-        55F,
-        0F,
-        0F};
-            this.G_SATCOM_curr.RangeStartValue = 55F;
-            this.G_SATCOM_curr.ScaleLinesInterColor = System.Drawing.Color.White;
-            this.G_SATCOM_curr.ScaleLinesInterInnerRadius = 52;
-            this.G_SATCOM_curr.ScaleLinesInterOuterRadius = 60;
-            this.G_SATCOM_curr.ScaleLinesInterWidth = 1;
-            this.G_SATCOM_curr.ScaleLinesMajorColor = System.Drawing.Color.White;
-            this.G_SATCOM_curr.ScaleLinesMajorInnerRadius = 50;
-            this.G_SATCOM_curr.ScaleLinesMajorOuterRadius = 60;
-            this.G_SATCOM_curr.ScaleLinesMajorStepValue = 3F;
-            this.G_SATCOM_curr.ScaleLinesMajorWidth = 2;
-            this.G_SATCOM_curr.ScaleLinesMinorColor = System.Drawing.Color.White;
-            this.G_SATCOM_curr.ScaleLinesMinorInnerRadius = 55;
-            this.G_SATCOM_curr.ScaleLinesMinorNumOf = 9;
-            this.G_SATCOM_curr.ScaleLinesMinorOuterRadius = 60;
-            this.G_SATCOM_curr.ScaleLinesMinorWidth = 1;
-            this.G_SATCOM_curr.ScaleNumbersColor = System.Drawing.Color.White;
-            this.G_SATCOM_curr.ScaleNumbersFormat = null;
-            this.G_SATCOM_curr.ScaleNumbersRadius = 42;
-            this.G_SATCOM_curr.ScaleNumbersRotation = 0;
-            this.G_SATCOM_curr.ScaleNumbersStartScaleLine = 1;
-            this.G_SATCOM_curr.ScaleNumbersStepScaleLines = 1;
-            this.toolTip1.SetToolTip(this.G_SATCOM_curr, resources.GetString("G_SATCOM_curr.ToolTip"));
-            this.G_SATCOM_curr.Value = 0F;
-            this.G_SATCOM_curr.Value0 = 0F;
-            this.G_SATCOM_curr.Value1 = 0F;
-            this.G_SATCOM_curr.Value2 = 0F;
-            this.G_SATCOM_curr.Value3 = 0F;
-            this.G_SATCOM_curr.DoubleClick += new System.EventHandler(this.G_SATCOM_curr_DoubleClick);
             // 
             // tableLayoutPanel_gaugeData
             // 
@@ -1683,154 +1533,453 @@ namespace MissionPlanner.GCSViews
             this.lbl_ARM.ForeColor = System.Drawing.Color.White;
             this.lbl_ARM.Name = "lbl_ARM";
             // 
-            // G_fuel
+            // G_engineTemp
             // 
-            this.G_fuel.BackColor = System.Drawing.Color.Black;
-            resources.ApplyResources(this.G_fuel, "G_fuel");
-            this.G_fuel.BaseArcColor = System.Drawing.Color.Transparent;
-            this.G_fuel.BaseArcRadius = 70;
-            this.G_fuel.BaseArcStart = 135;
-            this.G_fuel.BaseArcSweep = 270;
-            this.G_fuel.BaseArcWidth = 2;
-            this.G_fuel.Cap_Idx = ((byte)(1));
-            this.G_fuel.CapColor = System.Drawing.Color.Lime;
-            this.G_fuel.CapColors = new System.Drawing.Color[] {
+            this.G_engineTemp.BackColor = System.Drawing.Color.Black;
+            resources.ApplyResources(this.G_engineTemp, "G_engineTemp");
+            this.G_engineTemp.BaseArcColor = System.Drawing.Color.Transparent;
+            this.G_engineTemp.BaseArcRadius = 70;
+            this.G_engineTemp.BaseArcStart = 135;
+            this.G_engineTemp.BaseArcSweep = 270;
+            this.G_engineTemp.BaseArcWidth = 2;
+            this.G_engineTemp.Cap_Idx = ((byte)(1));
+            this.G_engineTemp.CapColor = System.Drawing.Color.Lime;
+            this.G_engineTemp.CapColors = new System.Drawing.Color[] {
         System.Drawing.Color.White,
         System.Drawing.Color.Lime,
         System.Drawing.Color.Gray,
-        System.Drawing.Color.Red,
-        System.Drawing.Color.Lime};
-            this.G_fuel.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.G_fuel.CapPosition = new System.Drawing.Point(73, 45);
-            this.G_fuel.CapsFonts = new System.Drawing.Font[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.White};
+            this.G_engineTemp.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.G_engineTemp.CapPosition = new System.Drawing.Point(69, 85);
+            this.G_engineTemp.CapsFonts = new System.Drawing.Font[] {
         new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
-            this.G_fuel.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(67, 90),
-        new System.Drawing.Point(73, 45),
-        new System.Drawing.Point(69, 100),
-        new System.Drawing.Point(45, 100),
-        new System.Drawing.Point(100, 100)};
-            this.G_fuel.CapsText = new string[] {
-        "Fuel",
+            this.G_engineTemp.CapsPosition = new System.Drawing.Point[] {
+        new System.Drawing.Point(58, 103),
+        new System.Drawing.Point(69, 85),
+        new System.Drawing.Point(70, 112),
+        new System.Drawing.Point(20, 10),
+        new System.Drawing.Point(30, 10)};
+            this.G_engineTemp.CapsText = new string[] {
+        "EngTemp",
         "0",
-        "(lts)",
-        "E",
-        "F"};
-            this.G_fuel.CapText = "0";
-            this.G_fuel.Center = new System.Drawing.Point(75, 75);
-            this.G_fuel.MaxValue = 100F;
-            this.G_fuel.MinValue = 0F;
-            this.G_fuel.Name = "G_fuel";
-            this.G_fuel.Need_Idx = ((byte)(3));
-            this.G_fuel.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
-            this.G_fuel.NeedleColor2 = System.Drawing.Color.Brown;
-            this.G_fuel.NeedleEnabled = false;
-            this.G_fuel.NeedleRadius = 70;
-            this.G_fuel.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
+        "(°C)",
+        "",
+        ""};
+            this.G_engineTemp.CapText = "0";
+            this.G_engineTemp.Center = new System.Drawing.Point(75, 75);
+            this.G_engineTemp.MaxValue = 120F;
+            this.G_engineTemp.MinValue = 0F;
+            this.G_engineTemp.Name = "G_engineTemp";
+            this.G_engineTemp.Need_Idx = ((byte)(3));
+            this.G_engineTemp.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
+            this.G_engineTemp.NeedleColor2 = System.Drawing.Color.Brown;
+            this.G_engineTemp.NeedleEnabled = false;
+            this.G_engineTemp.NeedleRadius = 70;
+            this.G_engineTemp.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
         AGaugeApp.AGauge.NeedleColorEnum.Gray,
         AGaugeApp.AGauge.NeedleColorEnum.Red,
         AGaugeApp.AGauge.NeedleColorEnum.Blue,
         AGaugeApp.AGauge.NeedleColorEnum.Gray};
-            this.G_fuel.NeedlesColor2 = new System.Drawing.Color[] {
+            this.G_engineTemp.NeedlesColor2 = new System.Drawing.Color[] {
         System.Drawing.Color.White,
         System.Drawing.Color.White,
         System.Drawing.Color.White,
         System.Drawing.Color.Brown};
-            this.G_fuel.NeedlesEnabled = new bool[] {
+            this.G_engineTemp.NeedlesEnabled = new bool[] {
+        true,
         true,
         false,
-        false,
         false};
-            this.G_fuel.NeedlesRadius = new int[] {
+            this.G_engineTemp.NeedlesRadius = new int[] {
         50,
         50,
         70,
         70};
-            this.G_fuel.NeedlesType = new int[] {
+            this.G_engineTemp.NeedlesType = new int[] {
         0,
         0,
         0,
         0};
-            this.G_fuel.NeedlesWidth = new int[] {
+            this.G_engineTemp.NeedlesWidth = new int[] {
         2,
         1,
         2,
         2};
-            this.G_fuel.NeedleType = 0;
-            this.G_fuel.NeedleWidth = 2;
-            this.G_fuel.Range_Idx = ((byte)(2));
-            this.G_fuel.RangeColor = System.Drawing.Color.Lime;
-            this.G_fuel.RangeEnabled = true;
-            this.G_fuel.RangeEndValue = 100F;
-            this.G_fuel.RangeInnerRadius = 55;
-            this.G_fuel.RangeOuterRadius = 60;
-            this.G_fuel.RangesColor = new System.Drawing.Color[] {
+            this.G_engineTemp.NeedleType = 0;
+            this.G_engineTemp.NeedleWidth = 2;
+            this.G_engineTemp.Range_Idx = ((byte)(2));
+            this.G_engineTemp.RangeColor = System.Drawing.Color.Orange;
+            this.G_engineTemp.RangeEnabled = false;
+            this.G_engineTemp.RangeEndValue = 50F;
+            this.G_engineTemp.RangeInnerRadius = 1;
+            this.G_engineTemp.RangeOuterRadius = 70;
+            this.G_engineTemp.RangesColor = new System.Drawing.Color[] {
+        System.Drawing.Color.Red,
         System.Drawing.Color.Red,
         System.Drawing.Color.Orange,
-        System.Drawing.Color.Lime,
         System.Drawing.SystemColors.Control,
         System.Drawing.SystemColors.Control};
-            this.G_fuel.RangesEnabled = new bool[] {
+            this.G_engineTemp.RangesEnabled = new bool[] {
         true,
+        false,
+        false,
+        false,
+        false};
+            this.G_engineTemp.RangesEndValue = new float[] {
+        120F,
+        60F,
+        50F,
+        0F,
+        0F};
+            this.G_engineTemp.RangesInnerRadius = new int[] {
+        55,
+        1,
+        1,
+        70,
+        70};
+            this.G_engineTemp.RangesOuterRadius = new int[] {
+        60,
+        70,
+        70,
+        80,
+        80};
+            this.G_engineTemp.RangesStartValue = new float[] {
+        90F,
+        0F,
+        35F,
+        0F,
+        0F};
+            this.G_engineTemp.RangeStartValue = 35F;
+            this.G_engineTemp.ScaleLinesInterColor = System.Drawing.Color.White;
+            this.G_engineTemp.ScaleLinesInterInnerRadius = 52;
+            this.G_engineTemp.ScaleLinesInterOuterRadius = 60;
+            this.G_engineTemp.ScaleLinesInterWidth = 1;
+            this.G_engineTemp.ScaleLinesMajorColor = System.Drawing.Color.White;
+            this.G_engineTemp.ScaleLinesMajorInnerRadius = 50;
+            this.G_engineTemp.ScaleLinesMajorOuterRadius = 60;
+            this.G_engineTemp.ScaleLinesMajorStepValue = 15F;
+            this.G_engineTemp.ScaleLinesMajorWidth = 2;
+            this.G_engineTemp.ScaleLinesMinorColor = System.Drawing.Color.White;
+            this.G_engineTemp.ScaleLinesMinorInnerRadius = 55;
+            this.G_engineTemp.ScaleLinesMinorNumOf = 9;
+            this.G_engineTemp.ScaleLinesMinorOuterRadius = 60;
+            this.G_engineTemp.ScaleLinesMinorWidth = 1;
+            this.G_engineTemp.ScaleNumbersColor = System.Drawing.Color.White;
+            this.G_engineTemp.ScaleNumbersFormat = null;
+            this.G_engineTemp.ScaleNumbersRadius = 42;
+            this.G_engineTemp.ScaleNumbersRotation = 0;
+            this.G_engineTemp.ScaleNumbersStartScaleLine = 1;
+            this.G_engineTemp.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_engineTemp, resources.GetString("G_engineTemp.ToolTip"));
+            this.G_engineTemp.Value = 0F;
+            this.G_engineTemp.Value0 = 0F;
+            this.G_engineTemp.Value1 = 0F;
+            this.G_engineTemp.Value2 = 0F;
+            this.G_engineTemp.Value3 = 0F;
+            // 
+            // Gspeed
+            // 
+            this.Gspeed.BackColor = System.Drawing.Color.Black;
+            resources.ApplyResources(this.Gspeed, "Gspeed");
+            this.Gspeed.BaseArcColor = System.Drawing.Color.Transparent;
+            this.Gspeed.BaseArcRadius = 70;
+            this.Gspeed.BaseArcStart = 135;
+            this.Gspeed.BaseArcSweep = 270;
+            this.Gspeed.BaseArcWidth = 2;
+            this.Gspeed.Cap_Idx = ((byte)(1));
+            this.Gspeed.CapColor = System.Drawing.Color.Lime;
+            this.Gspeed.CapColors = new System.Drawing.Color[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.Lime,
+        System.Drawing.Color.Gray,
+        System.Drawing.Color.Black,
+        System.Drawing.Color.Black};
+            this.Gspeed.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.Gspeed.CapPosition = new System.Drawing.Point(74, 85);
+            this.Gspeed.CapsFonts = new System.Drawing.Font[] {
+        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
+        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
+            this.Gspeed.CapsPosition = new System.Drawing.Point[] {
+        new System.Drawing.Point(63, 103),
+        new System.Drawing.Point(74, 85),
+        new System.Drawing.Point(67, 113),
+        new System.Drawing.Point(10, 10),
+        new System.Drawing.Point(10, 10)};
+            this.Gspeed.CapsText = new string[] {
+        "Speed",
+        "0",
+        "(kts)",
+        "",
+        ""};
+            this.Gspeed.CapText = "0";
+            this.Gspeed.Center = new System.Drawing.Point(75, 75);
+            this.Gspeed.MaxValue = 25F;
+            this.Gspeed.MinValue = 0F;
+            this.Gspeed.Name = "Gspeed";
+            this.Gspeed.Need_Idx = ((byte)(3));
+            this.Gspeed.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
+            this.Gspeed.NeedleColor2 = System.Drawing.Color.Brown;
+            this.Gspeed.NeedleEnabled = false;
+            this.Gspeed.NeedleRadius = 70;
+            this.Gspeed.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
+        AGaugeApp.AGauge.NeedleColorEnum.Gray,
+        AGaugeApp.AGauge.NeedleColorEnum.Red,
+        AGaugeApp.AGauge.NeedleColorEnum.Blue,
+        AGaugeApp.AGauge.NeedleColorEnum.Gray};
+            this.Gspeed.NeedlesColor2 = new System.Drawing.Color[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.White,
+        System.Drawing.Color.White,
+        System.Drawing.Color.Brown};
+            this.Gspeed.NeedlesEnabled = new bool[] {
         true,
         true,
         false,
         false};
-            this.G_fuel.RangesEndValue = new float[] {
-        30F,
-        90F,
-        100F,
+            this.Gspeed.NeedlesRadius = new int[] {
+        50,
+        50,
+        70,
+        70};
+            this.Gspeed.NeedlesType = new int[] {
+        0,
+        0,
+        0,
+        0};
+            this.Gspeed.NeedlesWidth = new int[] {
+        2,
+        1,
+        2,
+        2};
+            this.Gspeed.NeedleType = 0;
+            this.Gspeed.NeedleWidth = 2;
+            this.Gspeed.Range_Idx = ((byte)(2));
+            this.Gspeed.RangeColor = System.Drawing.Color.Red;
+            this.Gspeed.RangeEnabled = false;
+            this.Gspeed.RangeEndValue = 60F;
+            this.Gspeed.RangeInnerRadius = 55;
+            this.Gspeed.RangeOuterRadius = 60;
+            this.Gspeed.RangesColor = new System.Drawing.Color[] {
+        System.Drawing.Color.LightGreen,
+        System.Drawing.Color.Orange,
+        System.Drawing.Color.Red,
+        System.Drawing.SystemColors.Control,
+        System.Drawing.SystemColors.Control};
+            this.Gspeed.RangesEnabled = new bool[] {
+        false,
+        false,
+        false,
+        false,
+        false};
+            this.Gspeed.RangesEndValue = new float[] {
+        40F,
+        55F,
+        60F,
         0F,
         0F};
-            this.G_fuel.RangesInnerRadius = new int[] {
+            this.Gspeed.RangesInnerRadius = new int[] {
         55,
         55,
         55,
         70,
         70};
-            this.G_fuel.RangesOuterRadius = new int[] {
+            this.Gspeed.RangesOuterRadius = new int[] {
         60,
         60,
         60,
         80,
         80};
-            this.G_fuel.RangesStartValue = new float[] {
+            this.Gspeed.RangesStartValue = new float[] {
         0F,
-        30F,
-        90F,
+        40F,
+        55F,
         0F,
         0F};
-            this.G_fuel.RangeStartValue = 90F;
-            this.G_fuel.ScaleLinesInterColor = System.Drawing.Color.White;
-            this.G_fuel.ScaleLinesInterInnerRadius = 52;
-            this.G_fuel.ScaleLinesInterOuterRadius = 60;
-            this.G_fuel.ScaleLinesInterWidth = 1;
-            this.G_fuel.ScaleLinesMajorColor = System.Drawing.Color.White;
-            this.G_fuel.ScaleLinesMajorInnerRadius = 50;
-            this.G_fuel.ScaleLinesMajorOuterRadius = 60;
-            this.G_fuel.ScaleLinesMajorStepValue = 10F;
-            this.G_fuel.ScaleLinesMajorWidth = 2;
-            this.G_fuel.ScaleLinesMinorColor = System.Drawing.Color.White;
-            this.G_fuel.ScaleLinesMinorInnerRadius = 55;
-            this.G_fuel.ScaleLinesMinorNumOf = 0;
-            this.G_fuel.ScaleLinesMinorOuterRadius = 60;
-            this.G_fuel.ScaleLinesMinorWidth = 1;
-            this.G_fuel.ScaleNumbersColor = System.Drawing.Color.Transparent;
-            this.G_fuel.ScaleNumbersFormat = null;
-            this.G_fuel.ScaleNumbersRadius = 42;
-            this.G_fuel.ScaleNumbersRotation = 0;
-            this.G_fuel.ScaleNumbersStartScaleLine = 1;
-            this.G_fuel.ScaleNumbersStepScaleLines = 1;
-            this.toolTip1.SetToolTip(this.G_fuel, resources.GetString("G_fuel.ToolTip"));
-            this.G_fuel.Value = 0F;
-            this.G_fuel.Value0 = 0F;
-            this.G_fuel.Value1 = 0F;
-            this.G_fuel.Value2 = 0F;
-            this.G_fuel.Value3 = 0F;
+            this.Gspeed.RangeStartValue = 55F;
+            this.Gspeed.ScaleLinesInterColor = System.Drawing.Color.White;
+            this.Gspeed.ScaleLinesInterInnerRadius = 52;
+            this.Gspeed.ScaleLinesInterOuterRadius = 60;
+            this.Gspeed.ScaleLinesInterWidth = 1;
+            this.Gspeed.ScaleLinesMajorColor = System.Drawing.Color.White;
+            this.Gspeed.ScaleLinesMajorInnerRadius = 50;
+            this.Gspeed.ScaleLinesMajorOuterRadius = 60;
+            this.Gspeed.ScaleLinesMajorStepValue = 5F;
+            this.Gspeed.ScaleLinesMajorWidth = 2;
+            this.Gspeed.ScaleLinesMinorColor = System.Drawing.Color.White;
+            this.Gspeed.ScaleLinesMinorInnerRadius = 55;
+            this.Gspeed.ScaleLinesMinorNumOf = 9;
+            this.Gspeed.ScaleLinesMinorOuterRadius = 60;
+            this.Gspeed.ScaleLinesMinorWidth = 1;
+            this.Gspeed.ScaleNumbersColor = System.Drawing.Color.White;
+            this.Gspeed.ScaleNumbersFormat = null;
+            this.Gspeed.ScaleNumbersRadius = 42;
+            this.Gspeed.ScaleNumbersRotation = 0;
+            this.Gspeed.ScaleNumbersStartScaleLine = 1;
+            this.Gspeed.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.Gspeed, resources.GetString("Gspeed.ToolTip"));
+            this.Gspeed.Value = 0F;
+            this.Gspeed.Value0 = 0F;
+            this.Gspeed.Value1 = 0F;
+            this.Gspeed.Value2 = 0F;
+            this.Gspeed.Value3 = 0F;
+            this.Gspeed.DoubleClick += new System.EventHandler(this.Gspeed_DoubleClick);
+            // 
+            // G_batp
+            // 
+            this.G_batp.BackColor = System.Drawing.Color.Black;
+            resources.ApplyResources(this.G_batp, "G_batp");
+            this.G_batp.BaseArcColor = System.Drawing.Color.Transparent;
+            this.G_batp.BaseArcRadius = 70;
+            this.G_batp.BaseArcStart = 135;
+            this.G_batp.BaseArcSweep = 270;
+            this.G_batp.BaseArcWidth = 2;
+            this.G_batp.Cap_Idx = ((byte)(1));
+            this.G_batp.CapColor = System.Drawing.Color.Red;
+            this.G_batp.CapColors = new System.Drawing.Color[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.Red,
+        System.Drawing.Color.Gray,
+        System.Drawing.Color.Black,
+        System.Drawing.Color.Black};
+            this.G_batp.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.G_batp.CapPosition = new System.Drawing.Point(65, 85);
+            this.G_batp.CapsFonts = new System.Drawing.Font[] {
+        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
+        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
+            this.G_batp.CapsPosition = new System.Drawing.Point[] {
+        new System.Drawing.Point(60, 103),
+        new System.Drawing.Point(65, 85),
+        new System.Drawing.Point(67, 112),
+        new System.Drawing.Point(10, 10),
+        new System.Drawing.Point(10, 10)};
+            this.G_batp.CapsText = new string[] {
+        "Battery",
+        "0.00%",
+        "",
+        "",
+        ""};
+            this.G_batp.CapText = "0.00%";
+            this.G_batp.Center = new System.Drawing.Point(75, 75);
+            this.G_batp.MaxValue = 100F;
+            this.G_batp.MinValue = 0F;
+            this.G_batp.Name = "G_batp";
+            this.G_batp.Need_Idx = ((byte)(3));
+            this.G_batp.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
+            this.G_batp.NeedleColor2 = System.Drawing.Color.Brown;
+            this.G_batp.NeedleEnabled = false;
+            this.G_batp.NeedleRadius = 70;
+            this.G_batp.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
+        AGaugeApp.AGauge.NeedleColorEnum.Gray,
+        AGaugeApp.AGauge.NeedleColorEnum.Red,
+        AGaugeApp.AGauge.NeedleColorEnum.Blue,
+        AGaugeApp.AGauge.NeedleColorEnum.Gray};
+            this.G_batp.NeedlesColor2 = new System.Drawing.Color[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.White,
+        System.Drawing.Color.White,
+        System.Drawing.Color.Brown};
+            this.G_batp.NeedlesEnabled = new bool[] {
+        true,
+        true,
+        false,
+        false};
+            this.G_batp.NeedlesRadius = new int[] {
+        50,
+        50,
+        70,
+        70};
+            this.G_batp.NeedlesType = new int[] {
+        0,
+        0,
+        0,
+        0};
+            this.G_batp.NeedlesWidth = new int[] {
+        2,
+        1,
+        2,
+        2};
+            this.G_batp.NeedleType = 0;
+            this.G_batp.NeedleWidth = 2;
+            this.G_batp.Range_Idx = ((byte)(2));
+            this.G_batp.RangeColor = System.Drawing.Color.Lime;
+            this.G_batp.RangeEnabled = true;
+            this.G_batp.RangeEndValue = 100F;
+            this.G_batp.RangeInnerRadius = 55;
+            this.G_batp.RangeOuterRadius = 60;
+            this.G_batp.RangesColor = new System.Drawing.Color[] {
+        System.Drawing.Color.Red,
+        System.Drawing.Color.Orange,
+        System.Drawing.Color.Lime,
+        System.Drawing.SystemColors.Control,
+        System.Drawing.SystemColors.Control};
+            this.G_batp.RangesEnabled = new bool[] {
+        true,
+        true,
+        true,
+        false,
+        false};
+            this.G_batp.RangesEndValue = new float[] {
+        30F,
+        70F,
+        100F,
+        0F,
+        0F};
+            this.G_batp.RangesInnerRadius = new int[] {
+        55,
+        55,
+        55,
+        70,
+        70};
+            this.G_batp.RangesOuterRadius = new int[] {
+        60,
+        60,
+        60,
+        80,
+        80};
+            this.G_batp.RangesStartValue = new float[] {
+        0F,
+        30F,
+        70F,
+        0F,
+        0F};
+            this.G_batp.RangeStartValue = 70F;
+            this.G_batp.ScaleLinesInterColor = System.Drawing.Color.White;
+            this.G_batp.ScaleLinesInterInnerRadius = 52;
+            this.G_batp.ScaleLinesInterOuterRadius = 60;
+            this.G_batp.ScaleLinesInterWidth = 1;
+            this.G_batp.ScaleLinesMajorColor = System.Drawing.Color.White;
+            this.G_batp.ScaleLinesMajorInnerRadius = 50;
+            this.G_batp.ScaleLinesMajorOuterRadius = 60;
+            this.G_batp.ScaleLinesMajorStepValue = 10F;
+            this.G_batp.ScaleLinesMajorWidth = 2;
+            this.G_batp.ScaleLinesMinorColor = System.Drawing.Color.White;
+            this.G_batp.ScaleLinesMinorInnerRadius = 55;
+            this.G_batp.ScaleLinesMinorNumOf = 9;
+            this.G_batp.ScaleLinesMinorOuterRadius = 60;
+            this.G_batp.ScaleLinesMinorWidth = 1;
+            this.G_batp.ScaleNumbersColor = System.Drawing.Color.White;
+            this.G_batp.ScaleNumbersFormat = null;
+            this.G_batp.ScaleNumbersRadius = 42;
+            this.G_batp.ScaleNumbersRotation = 0;
+            this.G_batp.ScaleNumbersStartScaleLine = 1;
+            this.G_batp.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_batp, resources.GetString("G_batp.ToolTip"));
+            this.G_batp.Value = 0F;
+            this.G_batp.Value0 = 0F;
+            this.G_batp.Value1 = 0F;
+            this.G_batp.Value2 = 0F;
+            this.G_batp.Value3 = 0F;
             // 
             // G_waterflowTemp
             // 
@@ -1850,7 +1999,7 @@ namespace MissionPlanner.GCSViews
         System.Drawing.Color.Black,
         System.Drawing.Color.Black};
             this.G_waterflowTemp.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.G_waterflowTemp.CapPosition = new System.Drawing.Point(70, 45);
+            this.G_waterflowTemp.CapPosition = new System.Drawing.Point(70, 85);
             this.G_waterflowTemp.CapsFonts = new System.Drawing.Font[] {
         new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
@@ -1858,9 +2007,9 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
             this.G_waterflowTemp.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(58, 90),
-        new System.Drawing.Point(70, 45),
-        new System.Drawing.Point(70, 98),
+        new System.Drawing.Point(58, 103),
+        new System.Drawing.Point(70, 85),
+        new System.Drawing.Point(70, 112),
         new System.Drawing.Point(10, 10),
         new System.Drawing.Point(10, 10)};
             this.G_waterflowTemp.CapsText = new string[] {
@@ -1999,7 +2148,7 @@ namespace MissionPlanner.GCSViews
         System.Drawing.Color.Black,
         System.Drawing.Color.Black};
             this.G_silencerTemp.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.G_silencerTemp.CapPosition = new System.Drawing.Point(70, 45);
+            this.G_silencerTemp.CapPosition = new System.Drawing.Point(70, 85);
             this.G_silencerTemp.CapsFonts = new System.Drawing.Font[] {
         new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
@@ -2007,9 +2156,9 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
             this.G_silencerTemp.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(57, 88),
-        new System.Drawing.Point(70, 45),
-        new System.Drawing.Point(70, 98),
+        new System.Drawing.Point(57, 103),
+        new System.Drawing.Point(70, 85),
+        new System.Drawing.Point(70, 112),
         new System.Drawing.Point(10, 10),
         new System.Drawing.Point(10, 10)};
             this.G_silencerTemp.CapsText = new string[] {
@@ -2130,155 +2279,6 @@ namespace MissionPlanner.GCSViews
             this.G_silencerTemp.Value2 = 0F;
             this.G_silencerTemp.Value3 = 0F;
             // 
-            // G_engineTemp
-            // 
-            this.G_engineTemp.BackColor = System.Drawing.Color.Black;
-            resources.ApplyResources(this.G_engineTemp, "G_engineTemp");
-            this.G_engineTemp.BaseArcColor = System.Drawing.Color.Transparent;
-            this.G_engineTemp.BaseArcRadius = 70;
-            this.G_engineTemp.BaseArcStart = 135;
-            this.G_engineTemp.BaseArcSweep = 270;
-            this.G_engineTemp.BaseArcWidth = 2;
-            this.G_engineTemp.Cap_Idx = ((byte)(1));
-            this.G_engineTemp.CapColor = System.Drawing.Color.Lime;
-            this.G_engineTemp.CapColors = new System.Drawing.Color[] {
-        System.Drawing.Color.White,
-        System.Drawing.Color.Lime,
-        System.Drawing.Color.Gray,
-        System.Drawing.Color.White,
-        System.Drawing.Color.White};
-            this.G_engineTemp.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.G_engineTemp.CapPosition = new System.Drawing.Point(68, 45);
-            this.G_engineTemp.CapsFonts = new System.Drawing.Font[] {
-        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
-            this.G_engineTemp.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(58, 85),
-        new System.Drawing.Point(68, 45),
-        new System.Drawing.Point(70, 94),
-        new System.Drawing.Point(20, 10),
-        new System.Drawing.Point(30, 10)};
-            this.G_engineTemp.CapsText = new string[] {
-        "EngTemp",
-        "0",
-        "(°C)",
-        "",
-        ""};
-            this.G_engineTemp.CapText = "0";
-            this.G_engineTemp.Center = new System.Drawing.Point(75, 75);
-            this.G_engineTemp.MaxValue = 120F;
-            this.G_engineTemp.MinValue = 0F;
-            this.G_engineTemp.Name = "G_engineTemp";
-            this.G_engineTemp.Need_Idx = ((byte)(3));
-            this.G_engineTemp.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
-            this.G_engineTemp.NeedleColor2 = System.Drawing.Color.Brown;
-            this.G_engineTemp.NeedleEnabled = false;
-            this.G_engineTemp.NeedleRadius = 70;
-            this.G_engineTemp.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
-        AGaugeApp.AGauge.NeedleColorEnum.Gray,
-        AGaugeApp.AGauge.NeedleColorEnum.Red,
-        AGaugeApp.AGauge.NeedleColorEnum.Blue,
-        AGaugeApp.AGauge.NeedleColorEnum.Gray};
-            this.G_engineTemp.NeedlesColor2 = new System.Drawing.Color[] {
-        System.Drawing.Color.White,
-        System.Drawing.Color.White,
-        System.Drawing.Color.White,
-        System.Drawing.Color.Brown};
-            this.G_engineTemp.NeedlesEnabled = new bool[] {
-        true,
-        true,
-        false,
-        false};
-            this.G_engineTemp.NeedlesRadius = new int[] {
-        50,
-        50,
-        70,
-        70};
-            this.G_engineTemp.NeedlesType = new int[] {
-        0,
-        0,
-        0,
-        0};
-            this.G_engineTemp.NeedlesWidth = new int[] {
-        2,
-        1,
-        2,
-        2};
-            this.G_engineTemp.NeedleType = 0;
-            this.G_engineTemp.NeedleWidth = 2;
-            this.G_engineTemp.Range_Idx = ((byte)(2));
-            this.G_engineTemp.RangeColor = System.Drawing.Color.Orange;
-            this.G_engineTemp.RangeEnabled = false;
-            this.G_engineTemp.RangeEndValue = 50F;
-            this.G_engineTemp.RangeInnerRadius = 1;
-            this.G_engineTemp.RangeOuterRadius = 70;
-            this.G_engineTemp.RangesColor = new System.Drawing.Color[] {
-        System.Drawing.Color.Red,
-        System.Drawing.Color.Red,
-        System.Drawing.Color.Orange,
-        System.Drawing.SystemColors.Control,
-        System.Drawing.SystemColors.Control};
-            this.G_engineTemp.RangesEnabled = new bool[] {
-        true,
-        false,
-        false,
-        false,
-        false};
-            this.G_engineTemp.RangesEndValue = new float[] {
-        120F,
-        60F,
-        50F,
-        0F,
-        0F};
-            this.G_engineTemp.RangesInnerRadius = new int[] {
-        55,
-        1,
-        1,
-        70,
-        70};
-            this.G_engineTemp.RangesOuterRadius = new int[] {
-        60,
-        70,
-        70,
-        80,
-        80};
-            this.G_engineTemp.RangesStartValue = new float[] {
-        90F,
-        0F,
-        35F,
-        0F,
-        0F};
-            this.G_engineTemp.RangeStartValue = 35F;
-            this.G_engineTemp.ScaleLinesInterColor = System.Drawing.Color.White;
-            this.G_engineTemp.ScaleLinesInterInnerRadius = 52;
-            this.G_engineTemp.ScaleLinesInterOuterRadius = 60;
-            this.G_engineTemp.ScaleLinesInterWidth = 1;
-            this.G_engineTemp.ScaleLinesMajorColor = System.Drawing.Color.White;
-            this.G_engineTemp.ScaleLinesMajorInnerRadius = 50;
-            this.G_engineTemp.ScaleLinesMajorOuterRadius = 60;
-            this.G_engineTemp.ScaleLinesMajorStepValue = 15F;
-            this.G_engineTemp.ScaleLinesMajorWidth = 2;
-            this.G_engineTemp.ScaleLinesMinorColor = System.Drawing.Color.White;
-            this.G_engineTemp.ScaleLinesMinorInnerRadius = 55;
-            this.G_engineTemp.ScaleLinesMinorNumOf = 9;
-            this.G_engineTemp.ScaleLinesMinorOuterRadius = 60;
-            this.G_engineTemp.ScaleLinesMinorWidth = 1;
-            this.G_engineTemp.ScaleNumbersColor = System.Drawing.Color.White;
-            this.G_engineTemp.ScaleNumbersFormat = null;
-            this.G_engineTemp.ScaleNumbersRadius = 42;
-            this.G_engineTemp.ScaleNumbersRotation = 0;
-            this.G_engineTemp.ScaleNumbersStartScaleLine = 1;
-            this.G_engineTemp.ScaleNumbersStepScaleLines = 1;
-            this.toolTip1.SetToolTip(this.G_engineTemp, resources.GetString("G_engineTemp.ToolTip"));
-            this.G_engineTemp.Value = 0F;
-            this.G_engineTemp.Value0 = 0F;
-            this.G_engineTemp.Value1 = 0F;
-            this.G_engineTemp.Value2 = 0F;
-            this.G_engineTemp.Value3 = 0F;
-            // 
             // G_RPM
             // 
             this.G_RPM.BackColor = System.Drawing.Color.Black;
@@ -2297,7 +2297,7 @@ namespace MissionPlanner.GCSViews
         System.Drawing.Color.Black,
         System.Drawing.Color.Black};
             this.G_RPM.CapFont = new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold);
-            this.G_RPM.CapPosition = new System.Drawing.Point(64, 94);
+            this.G_RPM.CapPosition = new System.Drawing.Point(68, 112);
             this.G_RPM.CapsFonts = new System.Drawing.Font[] {
         new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
@@ -2305,9 +2305,9 @@ namespace MissionPlanner.GCSViews
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
             this.G_RPM.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(66, 85),
-        new System.Drawing.Point(74, 45),
-        new System.Drawing.Point(64, 94),
+        new System.Drawing.Point(69, 103),
+        new System.Drawing.Point(74, 85),
+        new System.Drawing.Point(68, 112),
         new System.Drawing.Point(10, 10),
         new System.Drawing.Point(10, 10)};
             this.G_RPM.CapsText = new string[] {
@@ -2428,6 +2428,156 @@ namespace MissionPlanner.GCSViews
             this.G_RPM.Value2 = 0F;
             this.G_RPM.Value3 = 0F;
             this.G_RPM.DoubleClick += new System.EventHandler(this.G_RPM_DoubleClick);
+            // 
+            // G_SATCOM_curr
+            // 
+            this.G_SATCOM_curr.BackColor = System.Drawing.Color.Black;
+            resources.ApplyResources(this.G_SATCOM_curr, "G_SATCOM_curr");
+            this.G_SATCOM_curr.BaseArcColor = System.Drawing.Color.Transparent;
+            this.G_SATCOM_curr.BaseArcRadius = 70;
+            this.G_SATCOM_curr.BaseArcStart = 135;
+            this.G_SATCOM_curr.BaseArcSweep = 270;
+            this.G_SATCOM_curr.BaseArcWidth = 2;
+            this.G_SATCOM_curr.Cap_Idx = ((byte)(1));
+            this.G_SATCOM_curr.CapColor = System.Drawing.Color.Lime;
+            this.G_SATCOM_curr.CapColors = new System.Drawing.Color[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.Lime,
+        System.Drawing.Color.Gray,
+        System.Drawing.Color.Black,
+        System.Drawing.Color.Black};
+            this.G_SATCOM_curr.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.G_SATCOM_curr.CapPosition = new System.Drawing.Point(74, 85);
+            this.G_SATCOM_curr.CapsFonts = new System.Drawing.Font[] {
+        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
+        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
+        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
+            this.G_SATCOM_curr.CapsPosition = new System.Drawing.Point[] {
+        new System.Drawing.Point(60, 103),
+        new System.Drawing.Point(74, 85),
+        new System.Drawing.Point(67, 112),
+        new System.Drawing.Point(10, 10),
+        new System.Drawing.Point(10, 10)};
+            this.G_SATCOM_curr.CapsText = new string[] {
+        "Current",
+        "0",
+        "(A)",
+        "",
+        ""};
+            this.G_SATCOM_curr.CapText = "0";
+            this.G_SATCOM_curr.Center = new System.Drawing.Point(75, 75);
+            this.G_SATCOM_curr.MaxValue = 15F;
+            this.G_SATCOM_curr.MinValue = 0F;
+            this.G_SATCOM_curr.Name = "G_SATCOM_curr";
+            this.G_SATCOM_curr.Need_Idx = ((byte)(3));
+            this.G_SATCOM_curr.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
+            this.G_SATCOM_curr.NeedleColor2 = System.Drawing.Color.Brown;
+            this.G_SATCOM_curr.NeedleEnabled = false;
+            this.G_SATCOM_curr.NeedleRadius = 70;
+            this.G_SATCOM_curr.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
+        AGaugeApp.AGauge.NeedleColorEnum.Gray,
+        AGaugeApp.AGauge.NeedleColorEnum.Red,
+        AGaugeApp.AGauge.NeedleColorEnum.Blue,
+        AGaugeApp.AGauge.NeedleColorEnum.Gray};
+            this.G_SATCOM_curr.NeedlesColor2 = new System.Drawing.Color[] {
+        System.Drawing.Color.White,
+        System.Drawing.Color.White,
+        System.Drawing.Color.White,
+        System.Drawing.Color.Brown};
+            this.G_SATCOM_curr.NeedlesEnabled = new bool[] {
+        true,
+        true,
+        false,
+        false};
+            this.G_SATCOM_curr.NeedlesRadius = new int[] {
+        50,
+        50,
+        70,
+        70};
+            this.G_SATCOM_curr.NeedlesType = new int[] {
+        0,
+        0,
+        0,
+        0};
+            this.G_SATCOM_curr.NeedlesWidth = new int[] {
+        2,
+        1,
+        2,
+        2};
+            this.G_SATCOM_curr.NeedleType = 0;
+            this.G_SATCOM_curr.NeedleWidth = 2;
+            this.G_SATCOM_curr.Range_Idx = ((byte)(2));
+            this.G_SATCOM_curr.RangeColor = System.Drawing.Color.Red;
+            this.G_SATCOM_curr.RangeEnabled = false;
+            this.G_SATCOM_curr.RangeEndValue = 60F;
+            this.G_SATCOM_curr.RangeInnerRadius = 55;
+            this.G_SATCOM_curr.RangeOuterRadius = 60;
+            this.G_SATCOM_curr.RangesColor = new System.Drawing.Color[] {
+        System.Drawing.Color.LightGreen,
+        System.Drawing.Color.Orange,
+        System.Drawing.Color.Red,
+        System.Drawing.SystemColors.Control,
+        System.Drawing.SystemColors.Control};
+            this.G_SATCOM_curr.RangesEnabled = new bool[] {
+        false,
+        false,
+        false,
+        false,
+        false};
+            this.G_SATCOM_curr.RangesEndValue = new float[] {
+        40F,
+        55F,
+        60F,
+        0F,
+        0F};
+            this.G_SATCOM_curr.RangesInnerRadius = new int[] {
+        55,
+        55,
+        55,
+        70,
+        70};
+            this.G_SATCOM_curr.RangesOuterRadius = new int[] {
+        60,
+        60,
+        60,
+        60,
+        60};
+            this.G_SATCOM_curr.RangesStartValue = new float[] {
+        0F,
+        40F,
+        55F,
+        0F,
+        0F};
+            this.G_SATCOM_curr.RangeStartValue = 55F;
+            this.G_SATCOM_curr.ScaleLinesInterColor = System.Drawing.Color.White;
+            this.G_SATCOM_curr.ScaleLinesInterInnerRadius = 52;
+            this.G_SATCOM_curr.ScaleLinesInterOuterRadius = 60;
+            this.G_SATCOM_curr.ScaleLinesInterWidth = 1;
+            this.G_SATCOM_curr.ScaleLinesMajorColor = System.Drawing.Color.White;
+            this.G_SATCOM_curr.ScaleLinesMajorInnerRadius = 50;
+            this.G_SATCOM_curr.ScaleLinesMajorOuterRadius = 60;
+            this.G_SATCOM_curr.ScaleLinesMajorStepValue = 3F;
+            this.G_SATCOM_curr.ScaleLinesMajorWidth = 2;
+            this.G_SATCOM_curr.ScaleLinesMinorColor = System.Drawing.Color.White;
+            this.G_SATCOM_curr.ScaleLinesMinorInnerRadius = 55;
+            this.G_SATCOM_curr.ScaleLinesMinorNumOf = 9;
+            this.G_SATCOM_curr.ScaleLinesMinorOuterRadius = 60;
+            this.G_SATCOM_curr.ScaleLinesMinorWidth = 1;
+            this.G_SATCOM_curr.ScaleNumbersColor = System.Drawing.Color.White;
+            this.G_SATCOM_curr.ScaleNumbersFormat = null;
+            this.G_SATCOM_curr.ScaleNumbersRadius = 42;
+            this.G_SATCOM_curr.ScaleNumbersRotation = 0;
+            this.G_SATCOM_curr.ScaleNumbersStartScaleLine = 1;
+            this.G_SATCOM_curr.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_SATCOM_curr, resources.GetString("G_SATCOM_curr.ToolTip"));
+            this.G_SATCOM_curr.Value = 0F;
+            this.G_SATCOM_curr.Value0 = 0F;
+            this.G_SATCOM_curr.Value1 = 0F;
+            this.G_SATCOM_curr.Value2 = 0F;
+            this.G_SATCOM_curr.Value3 = 0F;
+            this.G_SATCOM_curr.DoubleClick += new System.EventHandler(this.G_SATCOM_curr_DoubleClick);
             // 
             // Gheading
             // 
@@ -2596,304 +2746,155 @@ namespace MissionPlanner.GCSViews
             this.Galt.Value2 = 0F;
             this.Galt.Value3 = 0F;
             // 
-            // Gspeed
+            // G_fuel
             // 
-            this.Gspeed.BackColor = System.Drawing.Color.Black;
-            resources.ApplyResources(this.Gspeed, "Gspeed");
-            this.Gspeed.BaseArcColor = System.Drawing.Color.Transparent;
-            this.Gspeed.BaseArcRadius = 70;
-            this.Gspeed.BaseArcStart = 135;
-            this.Gspeed.BaseArcSweep = 270;
-            this.Gspeed.BaseArcWidth = 2;
-            this.Gspeed.Cap_Idx = ((byte)(1));
-            this.Gspeed.CapColor = System.Drawing.Color.Lime;
-            this.Gspeed.CapColors = new System.Drawing.Color[] {
+            this.G_fuel.BackColor = System.Drawing.Color.Black;
+            this.G_fuel.BackgroundImage = global::MissionPlanner.Properties.Resources.gauge_bg_fuel_top;
+            resources.ApplyResources(this.G_fuel, "G_fuel");
+            this.G_fuel.BaseArcColor = System.Drawing.Color.Transparent;
+            this.G_fuel.BaseArcRadius = 70;
+            this.G_fuel.BaseArcStart = 135;
+            this.G_fuel.BaseArcSweep = 270;
+            this.G_fuel.BaseArcWidth = 2;
+            this.G_fuel.Cap_Idx = ((byte)(1));
+            this.G_fuel.CapColor = System.Drawing.Color.Lime;
+            this.G_fuel.CapColors = new System.Drawing.Color[] {
         System.Drawing.Color.White,
         System.Drawing.Color.Lime,
         System.Drawing.Color.Gray,
-        System.Drawing.Color.Black,
-        System.Drawing.Color.Black};
-            this.Gspeed.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.Gspeed.CapPosition = new System.Drawing.Point(74, 45);
-            this.Gspeed.CapsFonts = new System.Drawing.Font[] {
+        System.Drawing.Color.Red,
+        System.Drawing.Color.Lime};
+            this.G_fuel.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.G_fuel.CapPosition = new System.Drawing.Point(73, 85);
+            this.G_fuel.CapsFonts = new System.Drawing.Font[] {
         new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
         new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
-            this.Gspeed.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(63, 85),
-        new System.Drawing.Point(74, 45),
-        new System.Drawing.Point(67, 96),
-        new System.Drawing.Point(10, 10),
-        new System.Drawing.Point(10, 10)};
-            this.Gspeed.CapsText = new string[] {
-        "Speed",
+            this.G_fuel.CapsPosition = new System.Drawing.Point[] {
+        new System.Drawing.Point(67, 103),
+        new System.Drawing.Point(73, 85),
+        new System.Drawing.Point(69, 112),
+        new System.Drawing.Point(45, 100),
+        new System.Drawing.Point(100, 100)};
+            this.G_fuel.CapsText = new string[] {
+        "Fuel",
         "0",
-        "(kts)",
-        "",
-        ""};
-            this.Gspeed.CapText = "0";
-            this.Gspeed.Center = new System.Drawing.Point(75, 75);
-            this.Gspeed.MaxValue = 25F;
-            this.Gspeed.MinValue = 0F;
-            this.Gspeed.Name = "Gspeed";
-            this.Gspeed.Need_Idx = ((byte)(3));
-            this.Gspeed.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
-            this.Gspeed.NeedleColor2 = System.Drawing.Color.Brown;
-            this.Gspeed.NeedleEnabled = false;
-            this.Gspeed.NeedleRadius = 70;
-            this.Gspeed.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
+        "(lts)",
+        "E",
+        "F"};
+            this.G_fuel.CapText = "0";
+            this.G_fuel.Center = new System.Drawing.Point(75, 75);
+            this.G_fuel.MaxValue = 100F;
+            this.G_fuel.MinValue = 0F;
+            this.G_fuel.Name = "G_fuel";
+            this.G_fuel.Need_Idx = ((byte)(3));
+            this.G_fuel.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
+            this.G_fuel.NeedleColor2 = System.Drawing.Color.Brown;
+            this.G_fuel.NeedleEnabled = false;
+            this.G_fuel.NeedleRadius = 70;
+            this.G_fuel.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
         AGaugeApp.AGauge.NeedleColorEnum.Gray,
         AGaugeApp.AGauge.NeedleColorEnum.Red,
         AGaugeApp.AGauge.NeedleColorEnum.Blue,
         AGaugeApp.AGauge.NeedleColorEnum.Gray};
-            this.Gspeed.NeedlesColor2 = new System.Drawing.Color[] {
+            this.G_fuel.NeedlesColor2 = new System.Drawing.Color[] {
         System.Drawing.Color.White,
         System.Drawing.Color.White,
         System.Drawing.Color.White,
         System.Drawing.Color.Brown};
-            this.Gspeed.NeedlesEnabled = new bool[] {
-        true,
+            this.G_fuel.NeedlesEnabled = new bool[] {
         true,
         false,
+        false,
         false};
-            this.Gspeed.NeedlesRadius = new int[] {
+            this.G_fuel.NeedlesRadius = new int[] {
         50,
         50,
         70,
         70};
-            this.Gspeed.NeedlesType = new int[] {
+            this.G_fuel.NeedlesType = new int[] {
         0,
         0,
         0,
         0};
-            this.Gspeed.NeedlesWidth = new int[] {
+            this.G_fuel.NeedlesWidth = new int[] {
         2,
         1,
         2,
         2};
-            this.Gspeed.NeedleType = 0;
-            this.Gspeed.NeedleWidth = 2;
-            this.Gspeed.Range_Idx = ((byte)(2));
-            this.Gspeed.RangeColor = System.Drawing.Color.Red;
-            this.Gspeed.RangeEnabled = false;
-            this.Gspeed.RangeEndValue = 60F;
-            this.Gspeed.RangeInnerRadius = 55;
-            this.Gspeed.RangeOuterRadius = 60;
-            this.Gspeed.RangesColor = new System.Drawing.Color[] {
-        System.Drawing.Color.LightGreen,
-        System.Drawing.Color.Orange,
-        System.Drawing.Color.Red,
-        System.Drawing.SystemColors.Control,
-        System.Drawing.SystemColors.Control};
-            this.Gspeed.RangesEnabled = new bool[] {
-        false,
-        false,
-        false,
-        false,
-        false};
-            this.Gspeed.RangesEndValue = new float[] {
-        40F,
-        55F,
-        60F,
-        0F,
-        0F};
-            this.Gspeed.RangesInnerRadius = new int[] {
-        55,
-        55,
-        55,
-        70,
-        70};
-            this.Gspeed.RangesOuterRadius = new int[] {
-        60,
-        60,
-        60,
-        80,
-        80};
-            this.Gspeed.RangesStartValue = new float[] {
-        0F,
-        40F,
-        55F,
-        0F,
-        0F};
-            this.Gspeed.RangeStartValue = 55F;
-            this.Gspeed.ScaleLinesInterColor = System.Drawing.Color.White;
-            this.Gspeed.ScaleLinesInterInnerRadius = 52;
-            this.Gspeed.ScaleLinesInterOuterRadius = 60;
-            this.Gspeed.ScaleLinesInterWidth = 1;
-            this.Gspeed.ScaleLinesMajorColor = System.Drawing.Color.White;
-            this.Gspeed.ScaleLinesMajorInnerRadius = 50;
-            this.Gspeed.ScaleLinesMajorOuterRadius = 60;
-            this.Gspeed.ScaleLinesMajorStepValue = 5F;
-            this.Gspeed.ScaleLinesMajorWidth = 2;
-            this.Gspeed.ScaleLinesMinorColor = System.Drawing.Color.White;
-            this.Gspeed.ScaleLinesMinorInnerRadius = 55;
-            this.Gspeed.ScaleLinesMinorNumOf = 9;
-            this.Gspeed.ScaleLinesMinorOuterRadius = 60;
-            this.Gspeed.ScaleLinesMinorWidth = 1;
-            this.Gspeed.ScaleNumbersColor = System.Drawing.Color.White;
-            this.Gspeed.ScaleNumbersFormat = null;
-            this.Gspeed.ScaleNumbersRadius = 42;
-            this.Gspeed.ScaleNumbersRotation = 0;
-            this.Gspeed.ScaleNumbersStartScaleLine = 1;
-            this.Gspeed.ScaleNumbersStepScaleLines = 1;
-            this.toolTip1.SetToolTip(this.Gspeed, resources.GetString("Gspeed.ToolTip"));
-            this.Gspeed.Value = 0F;
-            this.Gspeed.Value0 = 0F;
-            this.Gspeed.Value1 = 0F;
-            this.Gspeed.Value2 = 0F;
-            this.Gspeed.Value3 = 0F;
-            this.Gspeed.DoubleClick += new System.EventHandler(this.Gspeed_DoubleClick);
-            // 
-            // G_batp
-            // 
-            this.G_batp.BackColor = System.Drawing.Color.Black;
-            resources.ApplyResources(this.G_batp, "G_batp");
-            this.G_batp.BaseArcColor = System.Drawing.Color.Transparent;
-            this.G_batp.BaseArcRadius = 70;
-            this.G_batp.BaseArcStart = 20;
-            this.G_batp.BaseArcSweep = 320;
-            this.G_batp.BaseArcWidth = 2;
-            this.G_batp.Cap_Idx = ((byte)(1));
-            this.G_batp.CapColor = System.Drawing.Color.Red;
-            this.G_batp.CapColors = new System.Drawing.Color[] {
-        System.Drawing.Color.White,
-        System.Drawing.Color.Red,
-        System.Drawing.Color.Gray,
-        System.Drawing.Color.Black,
-        System.Drawing.Color.Black};
-            this.G_batp.CapFont = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.G_batp.CapPosition = new System.Drawing.Point(67, 45);
-            this.G_batp.CapsFonts = new System.Drawing.Font[] {
-        new System.Drawing.Font("Segoe UI", 6F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Segoe UI", 5F, System.Drawing.FontStyle.Bold),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0))),
-        new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))};
-            this.G_batp.CapsPosition = new System.Drawing.Point[] {
-        new System.Drawing.Point(58, 85),
-        new System.Drawing.Point(67, 45),
-        new System.Drawing.Point(67, 96),
-        new System.Drawing.Point(10, 10),
-        new System.Drawing.Point(10, 10)};
-            this.G_batp.CapsText = new string[] {
-        "Battery",
-        "",
-        "(%)",
-        "",
-        ""};
-            this.G_batp.CapText = "";
-            this.G_batp.Center = new System.Drawing.Point(68, 75);
-            this.G_batp.MaxValue = 100F;
-            this.G_batp.MinValue = 0F;
-            this.G_batp.Name = "G_batp";
-            this.G_batp.Need_Idx = ((byte)(3));
-            this.G_batp.NeedleColor1 = AGaugeApp.AGauge.NeedleColorEnum.Gray;
-            this.G_batp.NeedleColor2 = System.Drawing.Color.Brown;
-            this.G_batp.NeedleEnabled = false;
-            this.G_batp.NeedleRadius = 70;
-            this.G_batp.NeedlesColor1 = new AGaugeApp.AGauge.NeedleColorEnum[] {
-        AGaugeApp.AGauge.NeedleColorEnum.Gray,
-        AGaugeApp.AGauge.NeedleColorEnum.Red,
-        AGaugeApp.AGauge.NeedleColorEnum.Blue,
-        AGaugeApp.AGauge.NeedleColorEnum.Gray};
-            this.G_batp.NeedlesColor2 = new System.Drawing.Color[] {
-        System.Drawing.Color.White,
-        System.Drawing.Color.White,
-        System.Drawing.Color.White,
-        System.Drawing.Color.Brown};
-            this.G_batp.NeedlesEnabled = new bool[] {
-        true,
-        true,
-        false,
-        false};
-            this.G_batp.NeedlesRadius = new int[] {
-        50,
-        50,
-        70,
-        70};
-            this.G_batp.NeedlesType = new int[] {
-        0,
-        0,
-        0,
-        0};
-            this.G_batp.NeedlesWidth = new int[] {
-        2,
-        1,
-        2,
-        2};
-            this.G_batp.NeedleType = 0;
-            this.G_batp.NeedleWidth = 2;
-            this.G_batp.Range_Idx = ((byte)(2));
-            this.G_batp.RangeColor = System.Drawing.Color.Lime;
-            this.G_batp.RangeEnabled = true;
-            this.G_batp.RangeEndValue = 100F;
-            this.G_batp.RangeInnerRadius = 55;
-            this.G_batp.RangeOuterRadius = 60;
-            this.G_batp.RangesColor = new System.Drawing.Color[] {
+            this.G_fuel.NeedleType = 0;
+            this.G_fuel.NeedleWidth = 2;
+            this.G_fuel.Range_Idx = ((byte)(2));
+            this.G_fuel.RangeColor = System.Drawing.Color.Lime;
+            this.G_fuel.RangeEnabled = true;
+            this.G_fuel.RangeEndValue = 100F;
+            this.G_fuel.RangeInnerRadius = 55;
+            this.G_fuel.RangeOuterRadius = 60;
+            this.G_fuel.RangesColor = new System.Drawing.Color[] {
         System.Drawing.Color.Red,
         System.Drawing.Color.Orange,
         System.Drawing.Color.Lime,
         System.Drawing.SystemColors.Control,
         System.Drawing.SystemColors.Control};
-            this.G_batp.RangesEnabled = new bool[] {
+            this.G_fuel.RangesEnabled = new bool[] {
         true,
         true,
         true,
         false,
         false};
-            this.G_batp.RangesEndValue = new float[] {
+            this.G_fuel.RangesEndValue = new float[] {
         30F,
-        70F,
+        90F,
         100F,
         0F,
         0F};
-            this.G_batp.RangesInnerRadius = new int[] {
+            this.G_fuel.RangesInnerRadius = new int[] {
         55,
         55,
         55,
         70,
         70};
-            this.G_batp.RangesOuterRadius = new int[] {
+            this.G_fuel.RangesOuterRadius = new int[] {
         60,
         60,
         60,
         80,
         80};
-            this.G_batp.RangesStartValue = new float[] {
+            this.G_fuel.RangesStartValue = new float[] {
         0F,
         30F,
-        70F,
+        90F,
         0F,
         0F};
-            this.G_batp.RangeStartValue = 70F;
-            this.G_batp.ScaleLinesInterColor = System.Drawing.Color.White;
-            this.G_batp.ScaleLinesInterInnerRadius = 52;
-            this.G_batp.ScaleLinesInterOuterRadius = 60;
-            this.G_batp.ScaleLinesInterWidth = 1;
-            this.G_batp.ScaleLinesMajorColor = System.Drawing.Color.White;
-            this.G_batp.ScaleLinesMajorInnerRadius = 50;
-            this.G_batp.ScaleLinesMajorOuterRadius = 60;
-            this.G_batp.ScaleLinesMajorStepValue = 10F;
-            this.G_batp.ScaleLinesMajorWidth = 2;
-            this.G_batp.ScaleLinesMinorColor = System.Drawing.Color.White;
-            this.G_batp.ScaleLinesMinorInnerRadius = 55;
-            this.G_batp.ScaleLinesMinorNumOf = 9;
-            this.G_batp.ScaleLinesMinorOuterRadius = 60;
-            this.G_batp.ScaleLinesMinorWidth = 1;
-            this.G_batp.ScaleNumbersColor = System.Drawing.Color.White;
-            this.G_batp.ScaleNumbersFormat = null;
-            this.G_batp.ScaleNumbersRadius = 42;
-            this.G_batp.ScaleNumbersRotation = 0;
-            this.G_batp.ScaleNumbersStartScaleLine = 1;
-            this.G_batp.ScaleNumbersStepScaleLines = 1;
-            this.toolTip1.SetToolTip(this.G_batp, resources.GetString("G_batp.ToolTip"));
-            this.G_batp.Value = 0F;
-            this.G_batp.Value0 = 0F;
-            this.G_batp.Value1 = 0F;
-            this.G_batp.Value2 = 0F;
-            this.G_batp.Value3 = 0F;
+            this.G_fuel.RangeStartValue = 90F;
+            this.G_fuel.ScaleLinesInterColor = System.Drawing.Color.White;
+            this.G_fuel.ScaleLinesInterInnerRadius = 52;
+            this.G_fuel.ScaleLinesInterOuterRadius = 60;
+            this.G_fuel.ScaleLinesInterWidth = 1;
+            this.G_fuel.ScaleLinesMajorColor = System.Drawing.Color.White;
+            this.G_fuel.ScaleLinesMajorInnerRadius = 50;
+            this.G_fuel.ScaleLinesMajorOuterRadius = 60;
+            this.G_fuel.ScaleLinesMajorStepValue = 10F;
+            this.G_fuel.ScaleLinesMajorWidth = 2;
+            this.G_fuel.ScaleLinesMinorColor = System.Drawing.Color.White;
+            this.G_fuel.ScaleLinesMinorInnerRadius = 55;
+            this.G_fuel.ScaleLinesMinorNumOf = 0;
+            this.G_fuel.ScaleLinesMinorOuterRadius = 60;
+            this.G_fuel.ScaleLinesMinorWidth = 1;
+            this.G_fuel.ScaleNumbersColor = System.Drawing.Color.Transparent;
+            this.G_fuel.ScaleNumbersFormat = null;
+            this.G_fuel.ScaleNumbersRadius = 42;
+            this.G_fuel.ScaleNumbersRotation = 0;
+            this.G_fuel.ScaleNumbersStartScaleLine = 1;
+            this.G_fuel.ScaleNumbersStepScaleLines = 1;
+            this.toolTip1.SetToolTip(this.G_fuel, resources.GetString("G_fuel.ToolTip"));
+            this.G_fuel.Value = 0F;
+            this.G_fuel.Value0 = 0F;
+            this.G_fuel.Value1 = 0F;
+            this.G_fuel.Value2 = 0F;
+            this.G_fuel.Value3 = 0F;
             // 
             // tabActions
             // 
@@ -4591,7 +4592,6 @@ namespace MissionPlanner.GCSViews
             // 
             // timer_gauge
             // 
-            this.timer_gauge.Enabled = true;
             this.timer_gauge.Interval = 1000;
             this.timer_gauge.Tick += new System.EventHandler(this.timer_gauge_Tick);
             // 

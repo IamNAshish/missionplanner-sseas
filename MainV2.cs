@@ -914,8 +914,8 @@ namespace MissionPlanner
 
                 titlebar = splash?.Text;
 
-                this.Text = "Saif Seas Planner V1.0_22Dec26_1650";
-                titlebar = "Saif Seas Planner V1.0_22Dec26_1650"; // for our version control
+                this.Text = "Saif Seas Planner V1.0_31Dec26_1800";
+                titlebar = "Saif Seas Planner V1.0_31Dec26_1800"; // for our version control
             }
 
             if (!MONO) // windows only
@@ -1857,97 +1857,97 @@ namespace MissionPlanner
                     return;
 
                 // 12nov2026_mavfailoverSerial start                
-                case "via File": // Run in background and auto-connect
-                    {
-                        using (OpenFileDialog ofd = new OpenFileDialog())
-                        {
-                            ofd.Title = "Select MAVLink Failover SSC_n..EXE";
-                            ofd.Filter = "Executable Files (*.exe)|*.exe";
+                //case "via File": // Run in background and auto-connect
+                //    {
+                //        using (OpenFileDialog ofd = new OpenFileDialog())
+                //        {
+                //            ofd.Title = "Select MAVLink Failover SSC_n..EXE";
+                //            ofd.Filter = "Executable Files (*.exe)|*.exe";
 
-                            if (ofd.ShowDialog() == DialogResult.OK)
-                            {
-                                try
-                                {
-                                    failoverProcess = new Process();
+                //            if (ofd.ShowDialog() == DialogResult.OK)
+                //            {
+                //                try
+                //                {
+                //                    failoverProcess = new Process();
 
-                                    failoverProcess.StartInfo = new ProcessStartInfo
-                                    {
-                                        FileName = ofd.FileName,
-                                        UseShellExecute = false,
-                                        CreateNoWindow = true,
-                                        WindowStyle = ProcessWindowStyle.Hidden,
-                                        RedirectStandardOutput = true,
-                                        RedirectStandardError = true
-                                    };
+                //                    failoverProcess.StartInfo = new ProcessStartInfo
+                //                    {
+                //                        FileName = ofd.FileName,
+                //                        UseShellExecute = false,
+                //                        CreateNoWindow = true,
+                //                        WindowStyle = ProcessWindowStyle.Hidden,
+                //                        RedirectStandardOutput = true,
+                //                        RedirectStandardError = true
+                //                    };
 
-                                    failoverProcess.OutputDataReceived += FailoverOutputReceived;
-                                    failoverProcess.ErrorDataReceived += FailoverOutputReceived;
+                //                    failoverProcess.OutputDataReceived += FailoverOutputReceived;
+                //                    failoverProcess.ErrorDataReceived += FailoverOutputReceived;
 
-                                    failoverUdpPort = null;
-                                    failoverPortReceived.Reset();
-                                    failoverProcess.Start();
+                //                    failoverUdpPort = null;
+                //                    failoverPortReceived.Reset();
+                //                    failoverProcess.Start();
 
-                                    failoverProcess.BeginOutputReadLine();
-                                    failoverProcess.BeginErrorReadLine();
+                //                    failoverProcess.BeginOutputReadLine();
+                //                    failoverProcess.BeginErrorReadLine();
 
-                                    // The failover executable prints this once during startup.
-                                    // Give the asynchronous output handler a chance to receive it
-                                    // before the user is asked whether to connect.
-                                    failoverPortReceived.Wait(TimeSpan.FromSeconds(5));
+                //                    // The failover executable prints this once during startup.
+                //                    // Give the asynchronous output handler a chance to receive it
+                //                    // before the user is asked whether to connect.
+                //                    failoverPortReceived.Wait(TimeSpan.FromSeconds(5));
 
-                                    // Ask whether to connect Mission Planner
-                                    DialogResult result = MessageBox.Show(
-                                        "Failover application started successfully.\n\n" +
-                                        "Do you want to connect Mission Planner to its UDP port:"+ failoverUdpPort + "?",
-                                        "MAVLink Failover"+ ofd.FileName,
-                                        MessageBoxButtons.YesNo,
-                                        MessageBoxIcon.Question);
+                //                    // Ask whether to connect Mission Planner
+                //                    DialogResult result = MessageBox.Show(
+                //                        "Failover application started successfully.\n\n" +
+                //                        "Do you want to connect Mission Planner to its UDP port:"+ failoverUdpPort + "?",
+                //                        "MAVLink Failover"+ ofd.FileName,
+                //                        MessageBoxButtons.YesNo,
+                //                        MessageBoxIcon.Question);
 
-                                    if (result == DialogResult.Yes)
-                                    {
-                                        if (string.IsNullOrEmpty(failoverUdpPort))
-                                        {
-                                            MessageBox.Show("Unable to identify the failover application's UDP port from its output.");
-                                            return;
-                                        }
+                //                    if (result == DialogResult.Yes)
+                //                    {
+                //                        if (string.IsNullOrEmpty(failoverUdpPort))
+                //                        {
+                //                            MessageBox.Show("Unable to identify the failover application's UDP port from its output.");
+                //                            return;
+                //                        }
 
-                                        portname = failoverUdpPort;
+                //                        portname = failoverUdpPort;
 
-                                        // Continue with existing UDP connection workflow
-                                        //comPort.BaseStream = new UdpSerial();
+                //                        // Continue with existing UDP connection workflow
+                //                        //comPort.BaseStream = new UdpSerial();
                                         
-                                        comPort.BaseStream = new UdpSerial
-                                        {
-                                            Port = portname, SkipPortInput = true
-                                        };
-                                        _connectionControl.CMB_serialport.Text = "UDP";
-                                        break;
-                                        //comPort.BaseStream = new UdpSerial
-                                        //{
-                                        //    SkipPortInput = true
-                                        //};
+                //                        comPort.BaseStream = new UdpSerial
+                //                        {
+                //                            Port = portname, SkipPortInput = true
+                //                        };
+                //                        _connectionControl.CMB_serialport.Text = "UDP";
+                //                        break;
+                //                        //comPort.BaseStream = new UdpSerial
+                //                        //{
+                //                        //    SkipPortInput = true
+                //                        //};
 
-                                        //_connectionControl.CMB_serialport.Text = "UDP";
-                                    }
-                                    else
-                                    {
-                                        return;
-                                    }
-                                }
-                                catch (Exception ex)
-                                {
-                                    MessageBox.Show("Failed to start failover:\n" + ex.Message);
-                                    return;
-                                }
-                            }
-                            else
-                            {
-                                return;
-                            }
-                        }
+                //                        //_connectionControl.CMB_serialport.Text = "UDP";
+                //                    }
+                //                    else
+                //                    {
+                //                        return;
+                //                    }
+                //                }
+                //                catch (Exception ex)
+                //                {
+                //                    MessageBox.Show("Failed to start failover:\n" + ex.Message);
+                //                    return;
+                //                }
+                //            }
+                //            else
+                //            {
+                //                return;
+                //            }
+                //        }
 
-                        break;
-                    }
+                //        break;
+                //    }
                 case "SSC4": // 22dec2026_AutoVehicleSelection
                 case "SSC5":
                 case "SSC6":
@@ -2014,7 +2014,12 @@ namespace MissionPlanner
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show($"Failed to start {exeName}:\n{ex.Message}");
+                            // 26dec2026_restart END
+                            doDisconnect(comPort);
+                            StopFailoverProcess();
+                            doConnect(comPort,portname,baud, getparams = true, showui = true); // Restart sielently if already running
+                            // 26dec2026_restart END   
+                            //MessageBox.Show($"Failed to start {exeName}:\n{ex.Message}");
                             return;
                         }
                         break;
@@ -2408,14 +2413,19 @@ namespace MissionPlanner
         }
         private void UpdateFailoverLabels(string status) // 12nov2026_mavfailoverSerial
         {
-            bool rfAlive = status.Contains("RF: UP");
-            bool satAlive = status.Contains("SATCOM: UP") || status.Contains("TAILSCALE: UP")
-                || status.Contains("ZEROTIER: UP");
+            bool? rfAlive = status.Contains("RF: UP") ? true :
+                (status.Contains("RF: DOWN") ? false : (bool?)null);
+            bool? satAlive = (status.Contains("SATCOM: UP") || status.Contains("TAILSCALE: UP")
+                || status.Contains("ZEROTIER: UP")) ? true :
+                ((status.Contains("SATCOM: DOWN") || status.Contains("TAILSCALE: DOWN")
+                || status.Contains("ZEROTIER: DOWN")) ? false : (bool?)null);
 
-
-            bool rfActive = status.Contains("ACTIVE: RF");
-            bool satActive = status.Contains("ACTIVE: SATCOM") || status.Contains("ACTIVE: TAILSCALE") 
-                || status.Contains("ACTIVE: ZEROTIER");
+            bool? rfActive = status.Contains("ACTIVE: RF") ? true :
+                (status.Contains("INACTIVE: RF") ? false : (bool?)null);
+            bool? satActive = (status.Contains("ACTIVE: SATCOM") || status.Contains("ACTIVE: TAILSCALE")
+                || status.Contains("ACTIVE: ZEROTIER")) ? true :
+                ((status.Contains("INACTIVE: SATCOM") || status.Contains("INACTIVE: TAILSCALE")
+                || status.Contains("INACTIVE: ZEROTIER")) ? false : (bool?)null);
 
             // Update the existing FlightData instance
             if (FlightData != null)
@@ -2435,11 +2445,18 @@ namespace MissionPlanner
         {
             //stop SSC4.exe etc failover process even when its UDP connection has
             // already closed and BaseStream.IsOpen is false.
-            StopFailoverProcess(); // 22dec2026_AutoVehicleSelection
+            //StopFailoverProcess(); // 22dec2026_AutoVehicleSelection
 
             if (comPort.BaseStream.IsOpen) //03june26_task1a 
             {
-                doDisconnect(comPort);
+                var dr = CustomMessageBox.Show("Reset connections", "Ready to disconnect?",
+                               MessageBoxButtons.YesNo);
+
+                if (dr == (int)DialogResult.Yes)
+                {
+                    doDisconnect(comPort);
+                    StopFailoverProcess(); // 22dec2026_AutoVehicleSelection
+                }
 
             }
             else
@@ -3140,7 +3157,7 @@ namespace MissionPlanner
                             this.MenuConnect.Image = displayicons.connect;
                             this.MenuConnect.Image.Tag = "Connect";
                             this.MenuConnect.Text = "";
-                            _connectionControl.IsConnected(false);
+                            _connectionControl?.IsConnected(false);
 
                             if (_connectionStats != null)
                             {

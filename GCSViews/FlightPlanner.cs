@@ -6816,12 +6816,19 @@ namespace MissionPlanner.GCSViews
                                 TXT_homelng.Text = (double.Parse(cellhome.Value.ToString())).ToString();
                                 cellhome = Commands.Rows[0].Cells[Alt.Index] as DataGridViewTextBoxCell;
                                 TXT_homealt.Text = double.Parse(cellhome.Value.ToString()).ToString("0.00");
-
-                                // Remove the downloaded home entry for both Yes and No.
-                                Commands.Rows.Remove(Commands.Rows[0]); // 18nov2026_PlannerMapHomeProblem
+                                
+                                //// Remove the downloaded home entry for both Yes and No.
+                                //Commands.Rows.Remove(Commands.Rows[0]); // 18nov2026_PlannerMapHomeProblem
                             }
                         }
                     }
+
+                    // The first row in a non-appended mission is the plan's home
+                    // record. It is metadata for the plan, not a waypoint. Keep
+                    // the existing home when the user selected No, but never leave
+                    // the imported home row in the waypoint list.
+                    if (Commands.Rows.Count > 0)
+                        Commands.Rows.Remove(Commands.Rows[0]);
                 }
                 catch (Exception ex)
                 {
